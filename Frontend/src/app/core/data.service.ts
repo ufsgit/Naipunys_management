@@ -28,6 +28,10 @@ export interface Student {
   status: 'Active' | 'Pending' | 'Completed' | 'Transferred';
   enquiryType?: string;
   enquirySource?: string;
+  assignedTo?: string;
+  followupType?: string;
+  nextFollowupDate?: string;
+  parentsMobile?: string;
 }
 
 export interface StudentListRow {
@@ -545,7 +549,11 @@ export class DataService {
       feesPaid: Number(s.fees_paid) || 0,
       status: s.status || 'Active',
       enquiryType: s.enquiry_type || '',
-      enquirySource: s.enquiry_source || ''
+      enquirySource: s.enquiry_source || '',
+      assignedTo: s.assigned_to_name || '',
+      followupType: s.followup_type || '',
+      nextFollowupDate: s.next_followup_date || '',
+      parentsMobile: s.parents_mobile || s.phone || ''
     }));
   }
 
@@ -1027,9 +1035,10 @@ export class DataService {
     }).subscribe({ next: () => this.refreshStudents(), error: e => console.error(e) });
   }
   updateStudentDetail(id: number, data: {
-    name: string; phone: string; email: string;
-    course: string; branch: string; department: string;
-    feesTotal: number; feesPaid: number; status: string;
+    name?: string; phone?: string; email?: string;
+    course?: string; branch?: string; department?: string;
+    feesTotal?: number; feesPaid?: number; status?: string;
+    assignedTo?: string; followupType?: string; nextFollowupDate?: string;
   }) {
     const matchedCourse = data.course
       ? this.courseItems$.value.find(c => c.name.toLowerCase() === String(data.course).toLowerCase())
@@ -1039,17 +1048,21 @@ export class DataService {
       : null;
     const deptId = data.department ? this.departmentIdByName[data.department] || null : null;
 
-    return this.api.updateStudent(id, {
-      name: data.name || '',
-      phone: data.phone || '',
-      email: data.email || '',
-      course_id: matchedCourse ? matchedCourse.slNo : null,
-      branch_id: matchedBranch ? Number(matchedBranch.id) : null,
-      department_id: deptId,
-      fees_total: Number(data.feesTotal) || 0,
-      fees_paid: Number(data.feesPaid) || 0,
-      status: data.status || 'Active'
-    }).pipe(
+    const payload: any = {};
+    if (data.name !== undefined) payload.name = data.name;
+    if (data.phone !== undefined) payload.phone = data.phone;
+    if (data.email !== undefined) payload.email = data.email;
+    if (matchedCourse) payload.course_id = matchedCourse.slNo;
+    if (matchedBranch) payload.branch_id = Number(matchedBranch.id);
+    if (deptId !== null) payload.department_id = deptId;
+    if (data.feesTotal !== undefined) payload.fees_total = Number(data.feesTotal);
+    if (data.feesPaid !== undefined) payload.fees_paid = Number(data.feesPaid);
+    if (data.status !== undefined) payload.status = data.status;
+    if (data.assignedTo !== undefined) payload.assigned_to = data.assignedTo;
+    if (data.followupType !== undefined) payload.followup_type = data.followupType;
+    if (data.nextFollowupDate !== undefined) payload.next_followup_date = data.nextFollowupDate;
+
+    return this.api.updateStudent(id, payload).pipe(
       tap(() => {
         this.refreshStudents();
         this.loadFeePending(true).subscribe();

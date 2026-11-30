@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ConfirmDialogComponent, ModalComponent } from '../../shared/components/modal.component';
-import { DataService, CourseItem, EnquirySourceItem, StatusItem, FollowupTypeItem, Account } from '../../core/data.service';
+import { DataService, CourseItem, EnquirySourceItem, StatusItem, FollowupTypeItem, Account, Branch, DepartmentItem } from '../../core/data.service';
 import { NotificationService } from '../../core/notification.service';
 import { PrintService } from '../../core/print.service';
 
@@ -265,7 +265,7 @@ import { PrintService } from '../../core/print.service';
                 <div class="field-control">
                   <select class="input-select" [(ngModel)]="courseData.status">
                     <option value="">Select</option>
-                    <option *ngFor="let s of statuses" [value]="s.name">{{ s.name }}</option>
+                    <option *ngFor="let s of courseStatuses" [value]="s">{{ s }}</option>
                   </select>
                 </div>
               </div>
@@ -451,16 +451,82 @@ import { PrintService } from '../../core/print.service';
       </div>
 
       <!-- ========================================== -->
-      <!-- TAB 3: Student Follow-up (Screenshot 2)    -->
+      <!-- TAB 3: Student Follow-up (Candidate Details + Follow Up) -->
       <!-- ========================================== -->
       <div *ngIf="activeTab === 'followup'">
         <div class="panel-box">
-          <div class="panel-header">
-            <span class="panel-title">Followup Call Status : {{ studentName }}</span>
+          <!-- Candidate Details Section matching TrackBox -->
+          <div class="candidate-header">
+            <span class="candidate-title">Candidate Details</span>
+          </div>
+          <div class="candidate-body">
+            <div class="candidate-details-layout">
+              <div class="candidate-info-cols">
+                <div class="candidate-info-row">
+                  <div class="candidate-info-item">
+                    <span class="c-label">Name :</span>
+                    <span class="c-value">{{ details.name || studentName }}</span>
+                  </div>
+                  <div class="candidate-info-item">
+                    <span class="c-label">E-Mail :</span>
+                    <span class="c-value">{{ details.email }}</span>
+                  </div>
+                </div>
+                <div class="candidate-info-row">
+                  <div class="candidate-info-item">
+                    <span class="c-label">Mobile :</span>
+                    <span class="c-value">{{ details.mobile }}</span>
+                  </div>
+                  <div class="candidate-info-item">
+                    <span class="c-label">Alternative Mobile :</span>
+                    <span class="c-value">{{ details.parentsMobile || details.mobile }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="candidate-btn-group">
+                <button type="button" class="btn-candidate-blue" (click)="setTab('details')">VIEW PROFILE</button>
+                <button type="button" class="btn-candidate-blue" (click)="openRegisterModal()">REGISTER</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Follow Up Section -->
+          <div class="candidate-header">
+            <span class="candidate-title">Follow Up</span>
           </div>
           <div class="panel-body">
-            <div class="followup-grid-2">
-              <div class="field-row">
+            <div class="first-call-grid">
+              <!-- Row 1 -->
+              <div class="first-call-field">
+                <label class="field-label required">Branch</label>
+                <div class="field-control">
+                  <select class="input-select" [(ngModel)]="followupData.branch">
+                    <option *ngFor="let b of branches" [value]="b.name">{{ b.name }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="first-call-field">
+                <label class="field-label required">Department</label>
+                <div class="field-control">
+                  <select class="input-select" [(ngModel)]="followupData.department">
+                    <option *ngFor="let d of departments" [value]="d.name">{{ d.name }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="first-call-field">
+                <label class="field-label required">To</label>
+                <div class="field-control">
+                  <select class="input-select" [(ngModel)]="followupData.toStaff">
+                    <option *ngFor="let staff of staffOptions" [value]="staff">{{ staff }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Row 2 -->
+              <div class="first-call-field">
                 <label class="field-label required">Status</label>
                 <div class="field-control">
                   <select class="input-select" [(ngModel)]="followupData.status">
@@ -469,32 +535,37 @@ import { PrintService } from '../../core/print.service';
                 </div>
               </div>
 
-              <div class="field-row">
-                <label class="field-label required">To staff</label>
+              <div class="first-call-field">
+                <label class="field-label required">Followup Type</label>
                 <div class="field-control">
-                  <select class="input-select" [(ngModel)]="followupData.toStaff">
-                    <option *ngFor="let staff of staffOptions" [value]="staff">{{ staff }}</option>
+                  <select class="input-select" [(ngModel)]="followupData.followupType">
+                    <option *ngFor="let t of followupTypes" [value]="t.name">{{ t.name }}</option>
                   </select>
+                </div>
+              </div>
+
+              <div class="first-call-field">
+                <label class="field-label required">Next Follow up Date</label>
+                <div class="field-control">
+                  <input
+                    type="date"
+                    class="input-text"
+                    [(ngModel)]="followupData.nextDate"
+                  />
                 </div>
               </div>
             </div>
 
-            <div class="followup-comment-row">
-              <label class="field-label required">Followup Call Comments</label>
+            <!-- Remarks Row -->
+            <div class="remarks-row">
+              <label class="field-label">Remarks</label>
               <div class="field-control">
                 <input
                   type="text"
                   class="input-text"
-                  placeholder="Enter follow-up call comments"
+                  placeholder="Follow-up remarks or call notes"
                   [(ngModel)]="followupData.comments"
                 />
-              </div>
-            </div>
-
-            <div class="followup-date-row">
-              <label class="field-label required">Next Follow Up Date</label>
-              <div class="field-control date-control-small">
-                <input type="date" class="input-text" [(ngModel)]="followupData.nextDate" />
               </div>
             </div>
           </div>
@@ -536,6 +607,22 @@ import { PrintService } from '../../core/print.service';
                   </tr>
                 </tbody>
               </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Candidate Registration Confirmation Modal matching TrackBox -->
+        <div *ngIf="showRegisterModal" class="reg-modal-backdrop" (click)="closeRegisterModal()">
+          <div class="reg-modal-card" (click)="$event.stopPropagation()">
+            <div class="reg-modal-header">
+              <span class="reg-modal-title">Candidate Registration</span>
+            </div>
+            <div class="reg-modal-body">
+              <p class="reg-modal-message">Are You sure to Register the Candidate ?</p>
+              <div class="reg-modal-actions">
+                <button type="button" class="btn-reg-confirm" (click)="confirmRegister()">YES</button>
+                <button type="button" class="btn-reg-confirm" (click)="closeRegisterModal()">NO</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1078,31 +1165,183 @@ import { PrintService } from '../../core/print.service';
       justify-content: space-between;
     }
 
-    /* Follow-up Tab */
-    .followup-grid-2 {
+    /* Follow-up Tab (matching First Call in create new) */
+    .first-call-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      column-gap: 3.5rem;
-      margin-bottom: 1.25rem;
+      grid-template-columns: repeat(3, 1fr);
+      row-gap: 1.1rem;
+      column-gap: 2.5rem;
+      margin-bottom: 1.1rem;
     }
 
-    .followup-comment-row {
+    .first-call-field {
       display: grid;
-      grid-template-columns: 180px 1fr;
+      grid-template-columns: 140px 1fr;
       align-items: center;
-      gap: 1rem;
-      margin-bottom: 1.25rem;
+      gap: 0.85rem;
     }
 
-    .followup-date-row {
+    .remarks-row {
       display: grid;
-      grid-template-columns: 180px 1fr;
+      grid-template-columns: 140px 1fr;
       align-items: center;
-      gap: 1rem;
+      gap: 0.85rem;
     }
 
-    .date-control-small {
-      width: 200px;
+    /* Candidate Details Block (matching TrackBox Image) */
+    .candidate-header {
+      padding: 0.85rem 1.5rem 0.5rem 1.5rem;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .candidate-title {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #334155;
+    }
+
+    .candidate-body {
+      padding: 1.1rem 1.5rem 1.35rem 1.5rem;
+    }
+
+    .candidate-details-layout {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2.5rem;
+    }
+
+    .candidate-info-cols {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .candidate-info-row {
+      display: grid;
+      grid-template-columns: 420px auto;
+      align-items: center;
+    }
+
+    .candidate-info-item {
+      display: flex;
+      align-items: center;
+      font-size: 0.86rem;
+      gap: 0.35rem;
+      white-space: nowrap;
+    }
+
+    .c-label {
+      color: #334155;
+      font-weight: 400;
+    }
+
+    .c-value {
+      color: #0f172a;
+      font-weight: 700;
+    }
+
+    .candidate-btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      min-width: 135px;
+    }
+
+    .btn-candidate-blue {
+      background-color: #005fa3;
+      color: #ffffff;
+      border: none;
+      padding: 0.5rem 1.25rem;
+      border-radius: 3px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      transition: background-color 0.15s ease-in-out;
+    }
+
+    .btn-candidate-blue:hover {
+      background-color: #004c82;
+    }
+
+    /* Candidate Registration Modal (Exact match to TrackBox screenshot) */
+    .reg-modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      padding: 1rem;
+    }
+
+    .reg-modal-card {
+      background: #f1f3f5;
+      border-radius: 2px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 540px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .reg-modal-header {
+      background-color: #005fa3;
+      padding: 0.8rem 1.4rem;
+    }
+
+    .reg-modal-title {
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+
+    .reg-modal-body {
+      padding: 2.5rem 2rem 1.75rem 2rem;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .reg-modal-message {
+      font-size: 1.25rem;
+      font-weight: 300;
+      color: #334155;
+      text-align: center;
+      margin: 0 0 2.25rem 0;
+      letter-spacing: 0.2px;
+    }
+
+    .reg-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.85rem;
+    }
+
+    .btn-reg-confirm {
+      background-color: #005fa3;
+      color: #ffffff;
+      border: none;
+      padding: 0.45rem 1.6rem;
+      border-radius: 2px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      min-width: 75px;
+      transition: background-color 0.15s ease-in-out;
+    }
+
+    .btn-reg-confirm:hover {
+      background-color: #004c82;
     }
 
     /* History Modal & Exact Reference Table */
@@ -1237,18 +1476,36 @@ import { PrintService } from '../../core/print.service';
     }
 
     @media (max-width: 1024px) {
-      .form-columns-2,
-      .followup-grid-2 {
+      .form-columns-2 {
         grid-template-columns: 1fr;
       }
-      .field-row,
-      .followup-comment-row,
-      .followup-date-row {
+      .field-row {
         grid-template-columns: 130px 1fr;
+      }
+      .first-call-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      .first-call-field,
+      .remarks-row {
+        grid-template-columns: 120px 1fr;
       }
       .fee-receipt-input-grid {
         flex-direction: column;
         align-items: stretch;
+      }
+      .candidate-details-layout {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1.25rem;
+      }
+      .candidate-info-row {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+      .candidate-btn-group {
+        flex-direction: row;
+        justify-content: flex-end;
       }
     }
   `]
@@ -1306,6 +1563,8 @@ export class StudentDetailComponent implements OnInit {
   };
 
   accounts: Account[] = [];
+  branches: Branch[] = [];
+  departments: DepartmentItem[] = [];
   receiptsList: { id?: string; date: string; amount: number; type: string; account?: string; description: string }[] = [];
 
   // Dynamic fee calculation getters matching Image 1
@@ -1325,12 +1584,15 @@ export class StudentDetailComponent implements OnInit {
     this.courseData.totalFees = Math.max(0, fees + book - discount);
   }
 
-  // Tab 3: Follow-up Model
+  // Tab 3: Follow-up Model (matching First Call in create new)
   followupData = {
-    status: '',
+    branch: '',
+    department: '',
     toStaff: '',
-    comments: '',
-    nextDate: ''
+    status: '',
+    followupType: '',
+    nextDate: '',
+    comments: ''
   };
 
   constructor(
@@ -1343,6 +1605,14 @@ export class StudentDetailComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.mockDataService.getBranches().subscribe(b => {
+      this.branches = b;
+      this.cdr.markForCheck();
+    });
+    this.mockDataService.getDepartmentItems().subscribe((d: DepartmentItem[]) => {
+      this.departments = d;
+      this.cdr.markForCheck();
+    });
     this.mockDataService.getUserRows().subscribe(users => {
       this.staffOptions = users.map(u => u.userName);
     });
@@ -1365,8 +1635,16 @@ export class StudentDetailComponent implements OnInit {
           this.studentId = Number(student.id) || null;
           this.studentBranch = student.branch || '';
           this.studentDepartment = student.department || '';
+          this.followupData.branch = student.branch || '';
+          this.followupData.department = student.department || '';
+          this.followupData.status = student.status || '';
+          this.followupData.toStaff = student.assignedTo || '';
+          this.followupData.followupType = student.followupType || '';
+          this.followupData.nextDate = student.nextFollowupDate ? String(student.nextFollowupDate).slice(0, 10) : '';
+          this.followupData.comments = '';
           this.details.name = student.name;
           this.details.mobile = student.phone;
+          this.details.parentsMobile = student.parentsMobile || student.phone || '';
           this.details.email = student.email;
           this.details.date = student.admissionDate;
           this.details.enquiryType = student.enquiryType || '';
@@ -1433,6 +1711,11 @@ export class StudentDetailComponent implements OnInit {
 
   setTab(tab: 'details' | 'course' | 'followup') {
     this.activeTab = tab;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab },
+      queryParamsHandling: 'merge'
+    });
   }
 
   generateId() {
@@ -1582,7 +1865,7 @@ export class StudentDetailComponent implements OnInit {
         phone: this.details.mobile || '',
         course: this.courseData.course || '',
         date: today,
-        type: toStaff,
+        type: this.followupData.followupType || toStaff,
         to: toStaff,
         from: fromStaff,
         enquirySource: this.details.enquirySource || '',
@@ -1591,9 +1874,21 @@ export class StudentDetailComponent implements OnInit {
         status: this.followupData.status || 'Open'
       });
 
+      this.mockDataService.updateStudentDetail(this.studentId, {
+        status: this.followupData.status || 'Active',
+        branch: this.followupData.branch || this.studentBranch,
+        department: this.followupData.department || this.studentDepartment,
+        assignedTo: toStaff,
+        nextFollowupDate: nextDate,
+        followupType: this.followupData.followupType
+      }).subscribe();
+
+      this.studentBranch = this.followupData.branch || this.studentBranch;
+      this.studentDepartment = this.followupData.department || this.studentDepartment;
+
       this.historyList.unshift({
         nextFollowup: nextDate ? this.fmtDate(nextDate) : today,
-        department: this.studentDepartment || '',
+        department: this.followupData.department || this.studentDepartment || '',
         status: this.followupData.status || 'Open',
         to: toStaff,
         from: fromStaff,
@@ -1649,6 +1944,22 @@ export class StudentDetailComponent implements OnInit {
     this.router.navigate(['/students/list']);
   }
 
+  // Candidate Registration Confirmation Modal
+  showRegisterModal = false;
+
+  openRegisterModal() {
+    this.showRegisterModal = true;
+  }
+
+  closeRegisterModal() {
+    this.showRegisterModal = false;
+  }
+
+  confirmRegister() {
+    this.showRegisterModal = false;
+    this.setTab('course');
+  }
+
   // Follow-up History Modal State & Data matching reference image
   showHistoryModal = false;
 
@@ -1657,6 +1968,7 @@ export class StudentDetailComponent implements OnInit {
   courses: CourseItem[] = [];
   enquirySources: EnquirySourceItem[] = [];
   statuses: StatusItem[] = [];
+  courseStatuses: string[] = ['Running', 'Stopped', 'Completed'];
   followupTypes: FollowupTypeItem[] = [];
   enquiryTypes: string[] = ['COURSE', 'RECRUITMENT', 'STUDY'];
   courseTypes: string[] = ['Full Time', 'Part Time'];
