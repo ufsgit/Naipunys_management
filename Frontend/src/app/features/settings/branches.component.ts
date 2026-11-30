@@ -38,6 +38,7 @@ import { DataService, BranchItem, DepartmentOption } from '../../core/data.servi
                 <button
                   type="button"
                   class="btn-action-edit"
+                  [ngClass]="getEditClass(i)"
                   (click)="openEditModal(b)"
                   title="Edit Branch"
                 >
@@ -48,6 +49,7 @@ import { DataService, BranchItem, DepartmentOption } from '../../core/data.servi
                 <button
                   type="button"
                   class="btn-action-delete"
+                  [ngClass]="getDeleteClass(i)"
                   (click)="deleteBranch(b)"
                   title="Delete Branch"
                 >
@@ -300,27 +302,57 @@ import { DataService, BranchItem, DepartmentOption } from '../../core/data.servi
     /* Action Buttons */
     .btn-action-edit,
     .btn-action-delete {
-      width: 28px;
-      height: 28px;
-      border-radius: 4px;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       border: none;
-      background: transparent;
-      color: #64748b;
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
-    .btn-action-edit:hover {
-      color: #0b62b6;
-      background-color: #f0f7ff;
+    .btn-purple {
+      background-color: #7c3aed;
+      border: none;
+      color: #ffffff;
     }
 
-    .btn-action-delete:hover {
-      color: #dc2626;
+    .btn-purple:hover {
+      background-color: #6d28d9;
+    }
+
+    .btn-blue {
+      background-color: #2563eb;
+      border: none;
+      color: #ffffff;
+    }
+
+    .btn-blue:hover {
+      background-color: #1d4ed8;
+    }
+
+    .btn-del-white {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #64748b;
+    }
+
+    .btn-del-white:hover {
+      border-color: #ef4444;
+      color: #ef4444;
       background-color: #fef2f2;
+    }
+
+    .btn-del-brown {
+      background-color: #c2410c;
+      border: none;
+      color: #ffffff;
+    }
+
+    .btn-del-brown:hover {
+      background-color: #9a3412;
     }
 
     .empty-state {
@@ -567,6 +599,14 @@ import { DataService, BranchItem, DepartmentOption } from '../../core/data.servi
 export class BranchesComponent implements OnInit {
   branches: BranchItem[] = [];
   departmentOptions: DepartmentOption[] = [];
+
+  getEditClass(index: number): string {
+    return index % 2 === 1 ? 'btn-blue' : 'btn-purple';
+  }
+
+  getDeleteClass(index: number): string {
+    return index % 2 === 1 ? 'btn-del-brown' : 'btn-del-white';
+  }
 
   isModalOpen = false;
   isEditMode = false;

@@ -11,28 +11,33 @@ import { DataService, Branch, FeePendingItem } from '../../core/data.service';
   template: `
     <div class="report-page-container">
       <!-- Page Title -->
-      <h1 class="page-title">Fees Pending Report</h1>
+      <div class="page-title">Fees Pending Report</div>
 
-      <!-- Filter Bar Card matching Fee Receipt Theme -->
+      <!-- Filter Controls matching TrackBox screenshot -->
       <div class="filter-card">
+        <!-- Row 1: From & To Dates -->
         <div class="filter-row">
-          <!-- From Date -->
           <div class="filter-field">
             <label class="filter-label">From</label>
-            <div class="date-input-wrap">
-              <input type="date" class="filter-input date-input" [(ngModel)]="fromDate" />
-            </div>
+            <input
+              type="date"
+              class="filter-input date-input"
+              [(ngModel)]="fromDate"
+            />
           </div>
 
-          <!-- To Date -->
           <div class="filter-field">
             <label class="filter-label">To</label>
-            <div class="date-input-wrap">
-              <input type="date" class="filter-input date-input" [(ngModel)]="toDate" />
-            </div>
+            <input
+              type="date"
+              class="filter-input date-input"
+              [(ngModel)]="toDate"
+            />
           </div>
+        </div>
 
-          <!-- Ielts Status Dropdown -->
+        <!-- Row 2: Ielts Status, Branch, Action Buttons -->
+        <div class="filter-row mt-3">
           <div class="filter-field">
             <label class="filter-label">Ielts Status</label>
             <select class="filter-select" [(ngModel)]="selectedStatus">
@@ -43,7 +48,6 @@ import { DataService, Branch, FeePendingItem } from '../../core/data.service';
             </select>
           </div>
 
-          <!-- Branch Dropdown -->
           <div class="filter-field">
             <label class="filter-label">Branch</label>
             <select class="filter-select" [(ngModel)]="selectedBranch">
@@ -52,14 +56,15 @@ import { DataService, Branch, FeePendingItem } from '../../core/data.service';
             </select>
           </div>
 
-          <!-- Action Buttons -->
-          <button type="button" class="btn-search" (click)="onSearch()">SEARCH</button>
-          <button type="button" class="btn-export" (click)="exportToCsv()">EXPORT</button>
+          <div class="filter-buttons">
+            <button type="button" class="btn-search" (click)="onSearch()">SEARCH</button>
+            <button type="button" class="btn-export" (click)="exportToCsv()">EXPORT</button>
+          </div>
         </div>
       </div>
 
-      <!-- Report Table Card matching Theme -->
-      <div class="table-card">
+      <!-- Report Table Card matching Image 1 -->
+      <div class="table-container">
         <table class="report-table">
           <thead>
             <tr>
@@ -70,12 +75,8 @@ import { DataService, Branch, FeePendingItem } from '../../core/data.service';
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let item of filteredEntries">
-              <td>
-                <a [routerLink]="['/students/detail', item.studentName]" [queryParams]="{ tab: 'course' }" class="student-link">
-                  {{ item.studentName }}
-                </a>
-              </td>
+            <tr *ngFor="let item of filteredEntries" class="data-row">
+              <td class="font-bold text-dark">{{ item.studentName }}</td>
               <td class="text-secondary">{{ item.phoneNumber }}</td>
               <td>
                 <span
@@ -95,140 +96,126 @@ import { DataService, Branch, FeePendingItem } from '../../core/data.service';
           </tbody>
         </table>
       </div>
-
-      <!-- Total Entries & Total Amount Summary -->
-      <div class="total-summary-text">
-        Total {{ filteredEntries.length }} Entries , Total Balance Amount : {{ totalBalance | number:'1.2-2' }}
-      </div>
     </div>
   `,
   styles: [`
     .report-page-container {
-      padding: 1.75rem 2.25rem;
-      background-color: #f8fafc;
-      min-height: calc(100vh - 56px);
+      padding: 16px 24px;
+      background-color: #f4f6f8;
+      min-height: calc(100vh - 60px);
       box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #333333;
     }
 
     .page-title {
-      font-size: 1.75rem;
-      font-weight: 700;
-      color: #0f172a;
-      margin: 0 0 1.25rem 0;
-      letter-spacing: -0.02em;
+      font-size: 19px;
+      font-weight: 400;
+      color: #374151;
+      margin: 0 0 14px 0;
+      letter-spacing: -0.01em;
     }
 
     /* Filter Card */
     .filter-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 0.85rem 1.4rem;
-      margin-bottom: 1.5rem;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+      border-top: 1px solid #cbd5e1;
+      padding-top: 14px;
+      margin-bottom: 20px;
     }
 
     .filter-row {
       display: flex;
       align-items: center;
-      gap: 1.5rem;
+      gap: 32px;
       flex-wrap: wrap;
+    }
+
+    .filter-row.mt-3 {
+      margin-top: 12px;
     }
 
     .filter-field {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 12px;
     }
 
     .filter-label {
-      font-size: 0.825rem;
-      font-weight: 500;
-      color: #475569;
-    }
-
-    .date-input-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
+      font-size: 13px;
+      color: #374151;
+      font-weight: 400;
+      min-width: 45px;
     }
 
     .filter-input {
-      height: 36px;
-      padding: 0 0.75rem;
-      font-size: 0.825rem;
-      color: #1e293b;
+      height: 30px;
+      padding: 0 8px;
+      font-size: 13px;
+      color: #1f2937;
       background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 2px;
       outline: none;
       box-sizing: border-box;
     }
 
     .date-input {
-      width: 145px;
+      width: 280px;
     }
 
     .filter-select {
-      height: 36px;
-      min-width: 140px;
-      padding: 0 1.75rem 0 0.75rem;
-      font-size: 0.825rem;
-      color: #1e293b;
+      height: 30px;
+      min-width: 170px;
+      padding: 0 8px;
+      font-size: 13px;
+      color: #1f2937;
       background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 2px;
       outline: none;
       cursor: pointer;
     }
 
     .filter-input:focus,
     .filter-select:focus {
-      border-color: #3b82f6;
+      border-color: #005696;
     }
 
-    .btn-search {
-      background-color: #2563eb;
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 0.8125rem;
-      letter-spacing: 0.05em;
-      padding: 0.55rem 1.4rem;
-      border-radius: 4px;
-      border: none;
-      cursor: pointer;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-      transition: background-color 0.15s ease;
+    .filter-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 12px;
     }
 
-    .btn-search:hover {
-      background-color: #1d4ed8;
-    }
-
+    .btn-search,
     .btn-export {
-      background-color: #16a34a;
+      background-color: #005696;
       color: #ffffff;
       font-weight: 700;
-      font-size: 0.8125rem;
+      font-size: 12px;
       letter-spacing: 0.05em;
-      padding: 0.55rem 1.4rem;
-      border-radius: 4px;
+      height: 30px;
+      padding: 0 18px;
+      border-radius: 2px;
       border: none;
       cursor: pointer;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: background-color 0.15s ease;
     }
 
+    .btn-search:hover,
     .btn-export:hover {
-      background-color: #15803d;
+      background-color: #004c85;
     }
 
-    /* Table Card */
-    .table-card {
+    /* Table Container */
+    .table-container {
       background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      border-radius: 2px;
       overflow-x: auto;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
     }
@@ -239,26 +226,23 @@ import { DataService, Branch, FeePendingItem } from '../../core/data.service';
       text-align: left;
     }
 
-    .report-table thead tr {
-      background-color: #ffffff;
-      border-bottom: 1px solid #f1f5f9;
+    .report-table thead th {
+      background-color: #005696;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 12px;
+      border: 1px solid #004c85;
+      text-align: left;
     }
 
-    .report-table th {
-      padding: 0.95rem 1.15rem;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      color: #475569;
-      white-space: nowrap;
+    .report-table thead th:last-child {
+      text-align: right;
     }
 
     .report-table tbody tr {
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
       transition: background-color 0.15s ease;
-    }
-
-    .report-table tbody tr:last-child {
-      border-bottom: none;
     }
 
     .report-table tbody tr:hover {
@@ -266,31 +250,32 @@ import { DataService, Branch, FeePendingItem } from '../../core/data.service';
     }
 
     .report-table td {
-      padding: 1.1rem 1.15rem;
-      font-size: 0.85rem;
-      color: #334155;
-      white-space: nowrap;
+      padding: 9px 12px;
+      font-size: 13px;
+      color: #333333;
+      border-right: 1px solid #f1f5f9;
     }
 
-    .student-link {
-      color: #2563eb;
+    .report-table td:last-child {
+      border-right: none;
+    }
+
+    .font-bold {
       font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
     }
 
-    .student-link:hover {
-      text-decoration: underline;
+    .text-dark {
+      color: #1e293b;
     }
 
     .text-secondary {
       color: #475569;
     }
 
-    /* Status Capsule Pills matching theme */
+    /* Status Capsule Pills */
     .status-pill {
       display: inline-block;
-      padding: 0.25rem 0.85rem;
+      padding: 0.2rem 0.75rem;
       border-radius: 9999px;
       font-size: 0.75rem;
       font-weight: 600;
@@ -314,7 +299,7 @@ import { DataService, Branch, FeePendingItem } from '../../core/data.service';
     .balance-text {
       color: #c2410c;
       font-weight: 600;
-      font-size: 0.875rem;
+      font-size: 13px;
     }
 
     .empty-state {
@@ -323,13 +308,16 @@ import { DataService, Branch, FeePendingItem } from '../../core/data.service';
       color: #94a3b8;
     }
 
-    /* Summary line */
-    .total-summary-text {
-      margin-top: 1rem;
-      font-size: 0.875rem;
-      font-weight: 700;
-      color: #0f172a;
-      letter-spacing: -0.01em;
+    @media (max-width: 900px) {
+      .filter-row {
+        gap: 16px;
+      }
+      .date-input {
+        width: 100%;
+      }
+      .filter-select {
+        width: 100%;
+      }
     }
   `]
 })
@@ -344,10 +332,6 @@ export class FeePendingReportComponent implements OnInit {
   filteredEntries: FeePendingItem[] = [];
 
   constructor(private mockDataService: DataService, private cdr: ChangeDetectorRef) {}
-
-  get totalBalance(): number {
-    return this.filteredEntries.reduce((acc, curr) => acc + (Number(curr.balanceAmount) || 0), 0);
-  }
 
   ngOnInit() {
     const today = new Date().toISOString().split('T')[0];

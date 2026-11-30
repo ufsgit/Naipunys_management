@@ -76,6 +76,7 @@ import { DataService, UserRow, DepartmentPermRow, MenuPermRow, Branch, RoleRow }
                 <button
                   type="button"
                   class="btn-action-delete"
+                  [ngClass]="getDeleteClass(i)"
                   (click)="deleteUser(u)"
                   title="Delete User"
                 >
@@ -513,7 +514,7 @@ import { DataService, UserRow, DepartmentPermRow, MenuPermRow, Branch, RoleRow }
       color: #64748b;
     }
 
-    /* Action Buttons (Square with rounded corners matching Accounts/Receipts reference) */
+    /* Action Buttons */
     .btn-action-edit,
     .btn-action-delete {
       width: 32px;
@@ -529,29 +530,44 @@ import { DataService, UserRow, DepartmentPermRow, MenuPermRow, Branch, RoleRow }
 
     .btn-purple {
       background-color: #7c3aed;
+      border: none;
       color: #ffffff;
     }
+
     .btn-purple:hover {
       background-color: #6d28d9;
     }
 
-    .btn-brown {
-      background-color: #c2410c;
+    .btn-blue {
+      background-color: #2563eb;
+      border: none;
       color: #ffffff;
     }
-    .btn-brown:hover {
-      background-color: #9a3412;
+
+    .btn-blue:hover {
+      background-color: #1d4ed8;
     }
 
-    .btn-action-delete {
+    .btn-del-white {
       background-color: #ffffff;
       border: 1px solid #cbd5e1;
       color: #64748b;
     }
-    .btn-action-delete:hover {
+
+    .btn-del-white:hover {
       border-color: #ef4444;
       color: #ef4444;
       background-color: #fef2f2;
+    }
+
+    .btn-del-brown {
+      background-color: #c2410c;
+      border: none;
+      color: #ffffff;
+    }
+
+    .btn-del-brown:hover {
+      background-color: #9a3412;
     }
 
     .empty-state {
@@ -877,7 +893,11 @@ export class UserDetailsComponent implements OnInit {
   roles: RoleRow[] = [];
 
   getEditClass(index: number): string {
-    return index % 2 === 1 ? 'btn-brown' : 'btn-purple';
+    return index % 2 === 1 ? 'btn-blue' : 'btn-purple';
+  }
+
+  getDeleteClass(index: number): string {
+    return index % 2 === 1 ? 'btn-del-brown' : 'btn-del-white';
   }
 
   filteredUsers: UserRow[] = [];
