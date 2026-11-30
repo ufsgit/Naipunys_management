@@ -3,7 +3,8 @@ const { success, error } = require('../../utils/responseHelper');
 
 const getFeePending = async (req, res, next) => {
   try {
-    return success(res, await reportService.getFeePending(req.query.branch_id), 'Fee pending report');
+    const { branch_id, status, from, to } = req.query;
+    return success(res, await reportService.getFeePending(branch_id, status, from, to), 'Fee pending report');
   } catch (err) { next(err); }
 };
 

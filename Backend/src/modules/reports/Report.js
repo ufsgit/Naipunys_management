@@ -1,10 +1,10 @@
 const { pool, callProcedure } = require('../../config/db');
 
 module.exports = {
-  getFeePending: async (branchId) => {
+  getFeePending: async (branchId, status, fromDate, toDate) => {
     try {
-      const [rows] = await pool.query(`
-        SELECT s.id, s.name, s.phone, s.branch_id, b.name AS branch_name, s.status,
+      let query = `
+        SELECT s.id, s.name, s.phone, s.branch_id, b.name AS branch_name, s.status, s.admission_date,
           GREATEST(0, s.fees_total - COALESCE(
             (SELECT SUM(r.amount) FROM receipts r WHERE r.student_id = s.id OR (r.student_id IS NULL AND LOWER(r.received_from) = LOWER(s.name))),
             s.fees_paid,
@@ -13,9 +13,22 @@ module.exports = {
         FROM students s
         LEFT JOIN branches b ON s.branch_id = b.id
         WHERE (? IS NULL OR s.branch_id = ?)
-        HAVING balance_amount > 0
-        ORDER BY s.name
-      `, [branchId || null, branchId || null]);
+      `;
+      const params = [branchId || null, branchId || null];
+      if (status && status !== 'All') {
+        query += ` AND LOWER(s.status) = LOWER(?)`;
+        params.push(status);
+      }
+      if (fromDate) {
+        query += ` AND s.admission_date >= ?`;
+        params.push(fromDate);
+      }
+      if (toDate) {
+        query += ` AND s.admission_date <= ?`;
+        params.push(toDate);
+      }
+      query += ` HAVING balance_amount > 0 ORDER BY s.name`;
+      const [rows] = await pool.query(query, params);
       return rows;
     } catch (e) {
       return callProcedure('GetFeePendingReport', [branchId]);

@@ -106,8 +106,8 @@ export class ApiService {
   deleteSetting(id: number): Observable<any> { return this.http.delete<any>(`${this.base}/settings/${id}`); }
 
   // Reports
-  getFeePendingReport(branchId?: number): Observable<any> {
-    return this.http.get<any>(`${this.base}/reports/fee-pending`, { params: branchId ? { branch_id: branchId } : {} });
+  getFeePendingReport(params?: any): Observable<any> {
+    return this.http.get<any>(`${this.base}/reports/fee-pending`, { params: params || {} });
   }
   getFeeReceiptReport(from: string, to: string): Observable<any> {
     return this.http.get<any>(`${this.base}/reports/fee-receipt`, { params: { from, to } });

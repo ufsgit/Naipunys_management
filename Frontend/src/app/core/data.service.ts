@@ -268,9 +268,10 @@ export interface StatusItem {
 export interface FeePendingItem {
   studentName: string;
   phoneNumber: string;
-  informationStatus: 'Running' | 'Stopped' | string;
+  informationStatus: 'Running' | 'Stopped' | 'Completed' | string;
   balanceAmount: number;
   branch: string;
+  admissionDate?: string;
 }
 
 export interface CompanyInfo {
@@ -629,12 +630,13 @@ export class DataService {
 
   private loadFeePending(force = false): Observable<void> {
     return this.loadBranches().pipe(switchMap(() => this.ensureLoaded('fee-pending', this.api.getFeePendingReport(), res => {
-      this.feePendingEntries$.next(this.unwrap(res).map((f, i) => ({
+      this.feePendingEntries$.next(this.unwrap(res).map((f: any, i: number) => ({
         studentName: f.name || '',
         phoneNumber: f.phone || '',
         informationStatus: f.status || '',
         balanceAmount: Number(f.balance_amount) || 0,
-        branch: this.branchName(f.branch_id)
+        branch: this.branchName(f.branch_id),
+        admissionDate: f.admission_date || ''
       })));
     }, force)));
   }
@@ -781,6 +783,19 @@ export class DataService {
   getFollowUps(): Observable<StudentFollowUp[]> { return this.cached('follow-ups', () => this.loadFollowUps(), this.followUps$); }
   getReceipts(): Observable<Receipt[]> { return this.cached('receipts', () => this.loadReceipts(), this.receipts$); }
   getFeePendingEntries(): Observable<FeePendingItem[]> { return this.cached('fee-pending', () => this.loadFeePending(), this.feePendingEntries$); }
+
+  fetchFeePendingReport(filters?: { branchId?: number; status?: string; from?: string; to?: string }): Observable<FeePendingItem[]> {
+    return this.loadBranches().pipe(switchMap(() => this.api.getFeePendingReport(filters).pipe(map(res => {
+      return this.unwrap(res).map((f: any) => ({
+        studentName: f.name || '',
+        phoneNumber: f.phone || '',
+        informationStatus: f.status || '',
+        balanceAmount: Number(f.balance_amount) || 0,
+        branch: this.branchName(f.branch_id),
+        admissionDate: f.admission_date || ''
+      }));
+    }))));
+  }
 
   getFeeReceiptEntries(from?: string, to?: string): Observable<any[]> {
     return new Observable<any[]>(observer => {

@@ -1,6 +1,6 @@
 const Report = require('./Report');
 
-const getFeePending = async (branchId) => Report.getFeePending(branchId || null);
+const getFeePending = async (branchId, status, from, to) => Report.getFeePending(branchId || null, status || null, from || null, to || null);
 
 const getFeeReceipt = async (fromDate, toDate) => Report.getFeeReceipt(fromDate, toDate);
 
