@@ -28,7 +28,7 @@ CREATE TABLE `account_branch_configs` (
   `branch_id` int NOT NULL,
   `opening_balance` decimal(12,2) DEFAULT '0.00',
   `is_selected` tinyint(1) DEFAULT '0',
-  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `is_delete` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_account_branch` (`account_id`,`branch_id`),
   KEY `branch_id` (`branch_id`),
@@ -64,7 +64,7 @@ CREATE TABLE `accounts` (
   `status` enum('Active','Inactive') DEFAULT 'Active',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `is_delete` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `account_code` (`account_code`),
   KEY `branch_id` (`branch_id`),
@@ -78,7 +78,7 @@ CREATE TABLE `accounts` (
 
 LOCK TABLES `accounts` WRITE;
 /*!40000 ALTER TABLE `accounts` DISABLE KEYS */;
-INSERT INTO `accounts` VALUES (1,'ACC-1795676206174','CASH','Bank',NULL,0.00,0.00,'Active','2026-11-26 06:56:46','2026-11-26 06:56:46'),(2,'ACC-UPI','UPI','Bank',NULL,0.00,0.00,'Active','2026-11-26 07:02:56','2026-11-26 07:02:56'),(3,'ACC-BANK','BANK','Bank',NULL,0.00,0.00,'Active','2026-11-26 07:02:56','2026-11-26 07:02:56');
+INSERT INTO `accounts` VALUES (1,'ACC-1795676206174','CASH','Bank',NULL,0.00,0.00,'Active','2026-11-26 06:56:46','2026-11-26 06:56:46',0),(2,'ACC-UPI','UPI','Bank',NULL,0.00,0.00,'Active','2026-11-26 07:02:56','2026-11-26 07:02:56',0),(3,'ACC-BANK','BANK','Bank',NULL,0.00,0.00,'Active','2026-11-26 07:02:56','2026-11-26 07:02:56',0);
 /*!40000 ALTER TABLE `accounts` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -99,10 +99,10 @@ CREATE TABLE `branches` (
   `status` enum('Active','Inactive') DEFAULT 'Active',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `is_delete` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `code` (`code`)
-) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -111,7 +111,7 @@ CREATE TABLE `branches` (
 
 LOCK TABLES `branches` WRITE;
 /*!40000 ALTER TABLE `branches` DISABLE KEYS */;
-INSERT INTO `branches` VALUES (1,'BR-ERN','Ernakulam','Ernakulam','0484 235 8890','MG Road, Ravipuram','Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(2,'BR-KAL','Kaloor','Kaloor','0484 235 8891','Kaloor Junction','Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(3,'BR-ANG','Angamaly','Angamaly','0484 235 8892','Angamaly Town','Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(4,'BR-THR','Thrikkakara','Thrikkakara','0484 235 8893','Thrikkakara','Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(5,'BR-PAL','Pala','Pala','0484 235 8894','Pala Town','Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(6,'BR-OVS','Naipunya Overseas','Kochi','0484 235 8895','Kochi','Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(12,'BR-1795771551547','test','test','','','Active','2026-11-27 09:25:51','2026-11-27 09:25:51');
+INSERT INTO `branches` VALUES (1,'BR-ERN','Ernakulam','Ernakulam','0484 235 8890','MG Road, Ravipuram','Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(2,'BR-KAL','Kaloor','Kaloor','0484 235 8891','Kaloor Junction','Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(3,'BR-ANG','Angamaly','Angamaly','0484 235 8892','Angamaly Town','Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(4,'BR-THR','Thrikkakara','Thrikkakara','0484 235 8893','Thrikkakara','Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(5,'BR-PAL','Pala','Pala','0484 235 8894','Pala Town','Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(6,'BR-OVS','Naipunya Overseas','Kochi','0484 235 8895','Kochi','Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(13,'BR-1796034932612','Test1','Test1','','','Active','2026-11-30 10:35:32','2026-11-30 10:35:32',0);
 /*!40000 ALTER TABLE `branches` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -131,7 +131,6 @@ CREATE TABLE `company_info` (
   `land_phone` varchar(30) DEFAULT NULL,
   `website` varchar(200) DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -158,7 +157,7 @@ CREATE TABLE `course_branch_fees` (
   `course_id` int NOT NULL,
   `branch_id` int NOT NULL,
   `fee` decimal(10,2) DEFAULT '0.00',
-  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `is_delete` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_course_branch` (`course_id`,`branch_id`),
   KEY `branch_id` (`branch_id`),
@@ -193,12 +192,12 @@ CREATE TABLE `courses` (
   `status` enum('Active','Inactive') DEFAULT 'Active',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `is_delete` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `code` (`code`),
   KEY `department_id` (`department_id`),
   CONSTRAINT `courses_ibfk_1` FOREIGN KEY (`department_id`) REFERENCES `departments` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=23 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=25 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -207,7 +206,7 @@ CREATE TABLE `courses` (
 
 LOCK TABLES `courses` WRITE;
 /*!40000 ALTER TABLE `courses` DISABLE KEYS */;
-INSERT INTO `courses` VALUES (1,'A01','IELTS REGULAR',NULL,'1 Month',0.00,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(2,'A02','IELTS 2 MONTHS',NULL,'2 Months',0.00,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(3,'A03','IELTS CRASH',NULL,'Crash',0.00,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(4,'A04','IELTS Extn (ONE MONTH)',NULL,'1 Month',0.00,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(5,'A05','IELTS Extn (2 WEEKS)',NULL,'2 Weeks',0.00,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(6,'A06','OET',NULL,'1 Month',0.00,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(7,'A07','COMMUNICATIVE ENGLISH 1 MONTH',NULL,'1 Month',0.00,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(8,'A08','OET (2 Weeks)',NULL,'2 Weeks',0.00,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(22,'C-1795771503260','test',NULL,'',0.00,'Active','2026-11-27 09:25:03','2026-11-27 09:25:03');
+INSERT INTO `courses` VALUES (1,'A01','IELTS REGULAR',NULL,'1 Month',0.00,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(2,'A02','IELTS 2 MONTHS',NULL,'2 Months',0.00,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(3,'A03','IELTS CRASH',NULL,'Crash',0.00,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(4,'A04','IELTS Extn (ONE MONTH)',NULL,'1 Month',0.00,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(5,'A05','IELTS Extn (2 WEEKS)',NULL,'2 Weeks',0.00,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(6,'A06','OET',NULL,'1 Month',0.00,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(7,'A07','COMMUNICATIVE ENGLISH 1 MONTH',NULL,'1 Month',0.00,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(8,'A08','OET (2 Weeks)',NULL,'2 Weeks',0.00,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(23,'C-1796034780514','Test1',NULL,'',0.00,'Active','2026-11-30 10:33:00','2026-11-30 11:04:15',1),(24,'C-1796036661656','Test',NULL,'',0.00,'Active','2026-11-30 11:04:21','2026-11-30 11:04:21',0);
 /*!40000 ALTER TABLE `courses` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -223,7 +222,6 @@ CREATE TABLE `department_permissions` (
   `branch_name` varchar(100) DEFAULT '',
   `department_name` varchar(100) NOT NULL,
   `sort_order` int DEFAULT '0',
-  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -253,12 +251,12 @@ CREATE TABLE `departments` (
   `status` enum('Active','Inactive') DEFAULT 'Active',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `is_delete` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `code` (`code`),
   KEY `head_of_department_id` (`head_of_department_id`),
   CONSTRAINT `departments_ibfk_1` FOREIGN KEY (`head_of_department_id`) REFERENCES `users` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -267,7 +265,7 @@ CREATE TABLE `departments` (
 
 LOCK TABLES `departments` WRITE;
 /*!40000 ALTER TABLE `departments` DISABLE KEYS */;
-INSERT INTO `departments` VALUES (1,'DEP-ACC','Accounts',NULL,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(2,'DEP-ADM','Admission',NULL,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(3,'DEP-CLO','CLOSED',NULL,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(4,'DEP-FOL','Follow Up',NULL,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(5,'DEP-JOI','JOINED',NULL,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(6,'DEP-MAR','Marketing',NULL,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(7,'DEP-VIS','Visa',NULL,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35'),(14,'DEP-1795771524780','Test',NULL,'Active','2026-11-27 09:25:24','2026-11-27 09:25:24');
+INSERT INTO `departments` VALUES (1,'DEP-ACC','Accounts',NULL,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(2,'DEP-ADM','Admission',NULL,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(3,'DEP-CLO','CLOSED',NULL,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(4,'DEP-FOL','Follow Up',NULL,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(5,'DEP-JOI','JOINED',NULL,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(6,'DEP-MAR','Marketing',NULL,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(7,'DEP-VIS','Visa',NULL,'Active','2026-11-25 08:01:35','2026-11-25 08:01:35',0),(15,'DEP-1796034891402','Test1',NULL,'Active','2026-11-30 10:34:51','2026-11-30 10:34:51',0);
 /*!40000 ALTER TABLE `departments` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -289,7 +287,7 @@ CREATE TABLE `follow_ups` (
   `status` varchar(20) DEFAULT 'Open',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `is_delete` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   KEY `student_id` (`student_id`),
   KEY `assigned_to_id` (`assigned_to_id`),
@@ -297,7 +295,7 @@ CREATE TABLE `follow_ups` (
   CONSTRAINT `follow_ups_ibfk_1` FOREIGN KEY (`student_id`) REFERENCES `students` (`id`) ON DELETE CASCADE,
   CONSTRAINT `follow_ups_ibfk_2` FOREIGN KEY (`assigned_to_id`) REFERENCES `users` (`id`),
   CONSTRAINT `follow_ups_ibfk_3` FOREIGN KEY (`followup_type_id`) REFERENCES `settings` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -306,7 +304,7 @@ CREATE TABLE `follow_ups` (
 
 LOCK TABLES `follow_ups` WRITE;
 /*!40000 ALTER TABLE `follow_ups` DISABLE KEYS */;
-INSERT INTO `follow_ups` VALUES (2,7,NULL,NULL,'2026-11-27','intrest','2026-11-30','Interested','2026-11-27 10:14:02','2026-11-27 10:14:02'),(3,8,NULL,NULL,'2026-11-27','','2026-12-03','test','2026-11-27 10:29:55','2026-11-27 10:29:55'),(4,8,1,NULL,'2026-11-27','done','2026-12-03','Interested','2026-11-27 10:30:31','2026-11-27 10:30:31');
+INSERT INTO `follow_ups` VALUES (2,7,NULL,NULL,'2026-11-27','intrest','2026-11-30','Interested','2026-11-27 10:14:02','2026-11-27 10:14:02',0),(3,8,NULL,NULL,'2026-11-27','','2026-12-03','test','2026-11-27 10:29:55','2026-11-27 10:29:55',0),(4,8,1,NULL,'2026-11-27','done','2026-12-03','Interested','2026-11-27 10:30:31','2026-11-27 10:30:31',0),(5,9,NULL,NULL,'2026-11-30','','2026-12-01','Interested','2026-11-30 05:07:54','2026-11-30 05:07:54',0),(6,9,1,NULL,'2026-11-30','done','2026-12-02','Interested','2026-11-30 05:08:28','2026-11-30 05:08:28',0),(7,10,NULL,NULL,'2026-11-30','','2026-12-02','Payment Pending','2026-11-30 10:30:03','2026-11-30 10:30:03',0),(8,10,1,NULL,'2026-11-30','','2026-12-04','Interested','2026-11-30 10:31:56','2026-11-30 10:31:56',0);
 /*!40000 ALTER TABLE `follow_ups` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -323,7 +321,6 @@ CREATE TABLE `menu_permissions` (
   `has_edit` tinyint(1) DEFAULT '0',
   `has_delete` tinyint(1) DEFAULT '0',
   `sort_order` int DEFAULT '0',
-  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=64 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -358,7 +355,7 @@ CREATE TABLE `payments` (
   `remarks` text,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `is_delete` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `voucher_no` (`voucher_no`),
   KEY `account_id` (`account_id`),
@@ -374,7 +371,7 @@ CREATE TABLE `payments` (
 
 LOCK TABLES `payments` WRITE;
 /*!40000 ALTER TABLE `payments` DISABLE KEYS */;
-INSERT INTO `payments` VALUES (1,'802','2026-11-27','hi','clean',1,1,2400.00,'Cash','clean','2026-11-27 08:24:48','2026-11-27 08:24:48');
+INSERT INTO `payments` VALUES (1,'802','2026-11-27','hi','clean',1,1,2400.00,'Cash','clean','2026-11-27 08:24:48','2026-11-27 08:24:48',0);
 /*!40000 ALTER TABLE `payments` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -402,7 +399,7 @@ CREATE TABLE `receipts` (
   `remark` text,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `is_delete` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `receipt_no` (`receipt_no`),
   KEY `student_id` (`student_id`),
@@ -412,7 +409,7 @@ CREATE TABLE `receipts` (
   CONSTRAINT `receipts_ibfk_1` FOREIGN KEY (`student_id`) REFERENCES `students` (`id`),
   CONSTRAINT `receipts_ibfk_2` FOREIGN KEY (`branch_id`) REFERENCES `branches` (`id`),
   CONSTRAINT `receipts_ibfk_3` FOREIGN KEY (`to_account_id`) REFERENCES `accounts` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=21 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=24 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -421,7 +418,7 @@ CREATE TABLE `receipts` (
 
 LOCK TABLES `receipts` WRITE;
 /*!40000 ALTER TABLE `receipts` DISABLE KEYS */;
-INSERT INTO `receipts` VALUES (10,'1795683340571','2026-11-26','mns',NULL,'OET',1,1000.00,'','',1,'Book Amount','','','2026-11-26 08:55:40','2026-11-27 10:27:24'),(13,'1795685127258','2026-11-26','mns',NULL,'OET',1,1000.00,'','fees',3,'','','','2026-11-26 09:25:27','2026-11-27 10:27:24'),(15,'1795751677728','2026-11-27','Test1',NULL,'IELTS Extn (2 WEEKS)',2,2000.00,'','',1,'Fees','','','2026-11-27 03:54:37','2026-11-27 09:06:15'),(16,'1795770773388','2026-11-27','Test',NULL,'COMMUNICATIVE ENGLISH 1 MONTH',3,1000.00,'','',2,'Book Amount','','','2026-11-27 09:12:53','2026-11-27 09:14:25'),(17,'1795771084967','2026-11-27','Manasa',7,'IELTS Extn (2 WEEKS)',5,1000.00,'','',2,'Fees','','','2026-11-27 09:18:04','2026-11-27 09:18:04'),(18,'1795771635887','2026-11-27','manasa',7,'IELTS Extn (2 WEEKS)',5,2000.00,'','Fess',1,'','','','2026-11-27 09:27:15','2026-11-27 09:27:15'),(19,'1795775496969','2026-11-27','New',8,'IELTS CRASH',3,10000.00,'','',1,'Fees','','','2026-11-27 10:31:36','2026-11-27 10:31:36');
+INSERT INTO `receipts` VALUES (10,'1795683340571','2026-11-26','mns',NULL,'OET',1,1000.00,'','',1,'Book Amount','','','2026-11-26 08:55:40','2026-11-27 10:27:24',0),(13,'1795685127258','2026-11-26','mns',NULL,'OET',1,1000.00,'','fees',3,'','','','2026-11-26 09:25:27','2026-11-27 10:27:24',0),(15,'1795751677728','2026-11-27','Test1',NULL,'IELTS Extn (2 WEEKS)',2,2000.00,'','',1,'Fees','','','2026-11-27 03:54:37','2026-11-27 09:06:15',0),(16,'1795770773388','2026-11-27','Test',NULL,'COMMUNICATIVE ENGLISH 1 MONTH',3,1000.00,'','',2,'Book Amount','','','2026-11-27 09:12:53','2026-11-27 09:14:25',0),(17,'1795771084967','2026-11-27','Manasa',7,'IELTS Extn (2 WEEKS)',5,1000.00,'','',2,'Fees','','','2026-11-27 09:18:04','2026-11-27 09:18:04',0),(18,'1795771635887','2026-11-27','manasa',7,'IELTS Extn (2 WEEKS)',5,2000.00,'','Fess',1,'','','','2026-11-27 09:27:15','2026-11-27 09:27:15',0),(19,'1795775496969','2026-11-27','New',8,'IELTS CRASH',3,10000.00,'','',1,'Fees','','','2026-11-27 10:31:36','2026-11-27 10:31:36',0),(21,'1796015359318','2026-11-30','Dev',9,'OET (2 Weeks)',2,5000.00,'','',3,'Fees','','','2026-11-30 05:09:19','2026-11-30 05:09:19',0),(22,'1796018930273','2026-11-29','Dev',9,'OET (2 Weeks)',2,2000.00,'','',NULL,'Fees','','','2026-11-30 06:08:50','2026-11-30 06:09:12',0),(23,'1796034652017','2026-11-30','ANU',10,'OET',5,1000.00,'','',1,'Fees','','','2026-11-30 10:30:52','2026-11-30 10:30:52',0);
 /*!40000 ALTER TABLE `receipts` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -439,10 +436,10 @@ CREATE TABLE `roles` (
   `status` enum('Active','Inactive') DEFAULT 'Active',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `is_delete` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
-) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -451,7 +448,7 @@ CREATE TABLE `roles` (
 
 LOCK TABLES `roles` WRITE;
 /*!40000 ALTER TABLE `roles` DISABLE KEYS */;
-INSERT INTO `roles` VALUES (1,'ADMINISTRATIOR','DIRECTOR','Active','2026-11-25 08:01:35','2026-11-26 04:53:40'),(2,'ACCOUNT OFFICER','DIRECTOR','Active','2026-11-25 08:01:35','2026-11-26 04:53:40'),(3,'ADMIN MANAGER','HEAD OPERATION','Active','2026-11-26 04:53:40','2026-11-26 04:53:40'),(4,'ASST MANAGER OVERSEAS','HEAD OPERATION','Active','2026-11-26 04:53:40','2026-11-26 04:53:40'),(5,'CHIEF MARKETING MANAGER','DIRECTOR','Active','2026-11-26 04:53:40','2026-11-26 04:53:40'),(6,'DIRECTOR','DIRECTOR','Active','2026-11-26 04:53:40','2026-11-26 04:53:40'),(7,'HEAD OPERATION','ACCOUNT OFFICER','Active','2026-11-26 04:53:40','2026-11-26 04:53:40'),(8,'MANAGER OVERSEAS','HEAD OPERATION','Active','2026-11-26 04:53:40','2026-11-26 04:53:40'),(16,'TEST','CHIEF MARKETING MANAGER','Active','2026-11-26 09:14:03','2026-11-26 09:14:03');
+INSERT INTO `roles` VALUES (1,'ADMINISTRATIOR','DIRECTOR','Active','2026-11-25 08:01:35','2026-11-26 04:53:40',0),(2,'ACCOUNT OFFICER','DIRECTOR','Active','2026-11-25 08:01:35','2026-11-26 04:53:40',0),(3,'ADMIN MANAGER','HEAD OPERATION','Active','2026-11-26 04:53:40','2026-11-26 04:53:40',0),(4,'ASST MANAGER OVERSEAS','HEAD OPERATION','Active','2026-11-26 04:53:40','2026-11-26 04:53:40',0),(5,'CHIEF MARKETING MANAGER','DIRECTOR','Active','2026-11-26 04:53:40','2026-11-26 04:53:40',0),(6,'DIRECTOR','DIRECTOR','Active','2026-11-26 04:53:40','2026-11-26 04:53:40',0),(7,'HEAD OPERATION','ACCOUNT OFFICER','Active','2026-11-26 04:53:40','2026-11-26 04:53:40',0),(8,'MANAGER OVERSEAS','HEAD OPERATION','Active','2026-11-26 04:53:40','2026-11-26 04:53:40',0),(17,'TTEST1','ACCOUNT OFFICER','Active','2026-11-30 10:33:50','2026-11-30 10:33:50',0);
 /*!40000 ALTER TABLE `roles` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -471,9 +468,9 @@ CREATE TABLE `settings` (
   `sort_order` int DEFAULT '0',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `is_delete` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=42 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=45 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -482,7 +479,7 @@ CREATE TABLE `settings` (
 
 LOCK TABLES `settings` WRITE;
 /*!40000 ALTER TABLE `settings` DISABLE KEYS */;
-INSERT INTO `settings` VALUES (1,'followup_type','FT-01','e-mail','Active',1,'2026-11-25 08:01:35','2026-11-25 08:01:35'),(2,'followup_type','FT-02','Incoming Call','Active',2,'2026-11-25 08:01:35','2026-11-25 08:01:35'),(3,'followup_type','FT-03','Outgoing Call','Active',3,'2026-11-25 08:01:35','2026-11-25 08:01:35'),(4,'followup_type','FT-04','Walkin','Active',4,'2026-11-25 08:01:35','2026-11-25 08:01:35'),(5,'enquiry_source','SRC-01','Advertisement','Active',1,'2026-11-25 08:01:35','2026-11-25 08:01:35'),(6,'enquiry_source','SRC-02','Walkin','Active',2,'2026-11-25 08:01:35','2026-11-25 08:01:35'),(7,'enquiry_source','SRC-03','Referral','Active',3,'2026-11-25 08:01:35','2026-11-25 08:01:35'),(8,'enquiry_source','SRC-04','Social Media','Active',4,'2026-11-25 08:01:35','2026-11-25 08:01:35'),(9,'enquiry_source','SRC-05','Website','Active',5,'2026-11-25 08:01:35','2026-11-25 08:01:35'),(10,'status','ST-01','Interested','Active',1,'2026-11-25 08:01:35','2026-11-25 08:01:35'),(11,'status','ST-02','Not Interested','Active',2,'2026-11-25 08:01:35','2026-11-25 08:01:35'),(12,'status','ST-03','Payment Pending','Active',3,'2026-11-25 08:01:35','2026-11-25 08:01:35'),(13,'status','ST-04','Payment Received','Active',4,'2026-11-25 08:01:35','2026-11-25 08:01:35'),(14,'status','ST-05','Unknown','Active',5,'2026-11-25 08:01:35','2026-11-25 08:01:35'),(39,'followup_type','FOL-72500763','Test','Active',0,'2026-11-27 09:41:40','2026-11-27 09:41:40'),(40,'enquiry_source','ENQ-72512614','Test','Active',0,'2026-11-27 09:41:52','2026-11-27 09:41:52'),(41,'status','STA-72524747','test','Active',0,'2026-11-27 09:42:04','2026-11-27 09:42:04');
+INSERT INTO `settings` VALUES (1,'followup_type','FT-01','e-mail','Active',1,'2026-11-25 08:01:35','2026-11-25 08:01:35',0),(2,'followup_type','FT-02','Incoming Call','Active',2,'2026-11-25 08:01:35','2026-11-25 08:01:35',0),(3,'followup_type','FT-03','Outgoing Call','Active',3,'2026-11-25 08:01:35','2026-11-25 08:01:35',0),(4,'followup_type','FT-04','Walkin','Active',4,'2026-11-25 08:01:35','2026-11-25 08:01:35',0),(5,'enquiry_source','SRC-01','Advertisement','Active',1,'2026-11-25 08:01:35','2026-11-25 08:01:35',0),(6,'enquiry_source','SRC-02','Walkin','Active',2,'2026-11-25 08:01:35','2026-11-25 08:01:35',0),(7,'enquiry_source','SRC-03','Referral','Active',3,'2026-11-25 08:01:35','2026-11-25 08:01:35',0),(8,'enquiry_source','SRC-04','Social Media','Active',4,'2026-11-25 08:01:35','2026-11-25 08:01:35',0),(9,'enquiry_source','SRC-05','Website','Active',5,'2026-11-25 08:01:35','2026-11-25 08:01:35',0),(10,'status','ST-01','Interested','Active',1,'2026-11-25 08:01:35','2026-11-25 08:01:35',0),(11,'status','ST-02','Not Interested','Active',2,'2026-11-25 08:01:35','2026-11-25 08:01:35',0),(12,'status','ST-03','Payment Pending','Active',3,'2026-11-25 08:01:35','2026-11-25 08:01:35',0),(13,'status','ST-04','Payment Received','Active',4,'2026-11-25 08:01:35','2026-11-25 08:01:35',0),(14,'status','ST-05','Unknown','Active',5,'2026-11-25 08:01:35','2026-11-25 08:01:35',0),(42,'followup_type','FOL-34844049','test1','Active',0,'2026-11-30 10:34:04','2026-11-30 10:34:04',0),(43,'enquiry_source','ENQ-34855964','Test1','Active',0,'2026-11-30 10:34:15','2026-11-30 10:34:15',0),(44,'status','STA-34868131','Test1','Active',0,'2026-11-30 10:34:28','2026-11-30 10:34:28',0);
 /*!40000 ALTER TABLE `settings` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -515,12 +512,12 @@ CREATE TABLE `students` (
   `fees_paid` decimal(10,2) DEFAULT '0.00',
   `status` varchar(30) DEFAULT 'Active',
   `is_registered` tinyint(1) DEFAULT '0',
-  `registered_by` int DEFAULT NULL,
-  `registered_by_name` varchar(500) DEFAULT NULL,
   `registered_date` datetime DEFAULT NULL,
+  `registered_by` int DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `is_delete` tinyint(1) NOT NULL DEFAULT '0',
+  `registered_by_name` varchar(500) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `student_code` (`student_code`),
   KEY `course_id` (`course_id`),
@@ -531,7 +528,7 @@ CREATE TABLE `students` (
   CONSTRAINT `students_ibfk_1` FOREIGN KEY (`course_id`) REFERENCES `courses` (`id`),
   CONSTRAINT `students_ibfk_2` FOREIGN KEY (`branch_id`) REFERENCES `branches` (`id`),
   CONSTRAINT `students_ibfk_3` FOREIGN KEY (`department_id`) REFERENCES `departments` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -540,7 +537,7 @@ CREATE TABLE `students` (
 
 LOCK TABLES `students` WRITE;
 /*!40000 ALTER TABLE `students` DISABLE KEYS */;
-INSERT INTO `students` VALUES (7,'STU-1795770913982','Manasa','7485963614','','7898654512','','','','','','COURSE',5,5,2,'','2026-11-27',10000.00,3000.00,'Active','2026-11-27 09:15:14','2026-11-27 09:58:19'),(8,'STU-1795775395956','New','7898564525','','9674852536','','','','','Referral','RECRUITMENT',3,3,1,'','2026-11-27',30000.00,10000.00,'Active','2026-11-27 10:29:55','2026-11-27 10:32:08');
+INSERT INTO `students` VALUES (7,'STU-1795770913982','Manasa','7485963614','','7898654512','','','','','','COURSE',5,5,2,'','2026-11-27',10000.00,3000.00,'Running',0,NULL,NULL,'2026-11-27 09:15:14','2026-11-30 06:08:15',0,NULL),(8,'STU-1795775395956','New','7898564525','','9674852536','','','','','Referral','RECRUITMENT',3,3,1,'','2026-11-27',30000.00,10000.00,'Running',0,NULL,NULL,'2026-11-27 10:29:55','2026-11-30 09:21:40',0,NULL),(9,'STU-1796015274332','Dev','8596741436','','9674851425','','','','','Social Media','RECRUITMENT',8,2,2,'','2026-11-30',10000.00,5000.00,'Running',1,'2026-11-30 09:11:34',1,'2026-11-30 05:07:54','2026-11-30 10:23:05',0,'Administrator'),(10,'STU-1796034603173','ANU','7898456520','','8596741436','','','','','Walkin','STUDY',6,5,6,'','2026-11-30',10000.00,1000.00,'Running',1,'2026-11-30 16:02:01',9,'2026-11-30 10:30:03','2026-11-30 10:32:01',0,NULL);
 /*!40000 ALTER TABLE `students` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -563,14 +560,14 @@ CREATE TABLE `users` (
   `status` enum('Active','Inactive') DEFAULT 'Active',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
+  `is_delete` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   UNIQUE KEY `username` (`username`),
   KEY `role_id` (`role_id`),
   KEY `branch_id` (`branch_id`),
   CONSTRAINT `users_ibfk_1` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`),
   CONSTRAINT `users_ibfk_2` FOREIGN KEY (`branch_id`) REFERENCES `branches` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=12 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -579,7 +576,7 @@ CREATE TABLE `users` (
 
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
-INSERT INTO `users` VALUES (1,'admin','Administrator','admin@naipunya.edu.in',NULL,1,1,'240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9','Active','2026-11-25 08:01:35','2026-11-26 06:25:07'),(5,'new','new','','',2,1,'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3','Active','2026-11-26 06:46:44','2026-11-27 06:16:16'),(10,'Test','Test','','',6,3,'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad','Active','2026-11-27 09:42:51','2026-11-27 09:42:51');
+INSERT INTO `users` VALUES (1,'admin','Administrator','admin@naipunya.edu.in',NULL,1,1,'240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9','Active','2026-11-25 08:01:35','2026-11-26 06:25:07',0),(5,'new','new','','',2,1,'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3','Active','2026-11-26 06:46:44','2026-11-27 06:16:16',0),(11,'Test1','Test1','','',3,1,'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3','Active','2026-11-30 10:33:32','2026-11-30 10:33:32',0);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
@@ -592,4 +589,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-11-27 17:56:37
+-- Dump completed on 2026-11-30 17:37:52
