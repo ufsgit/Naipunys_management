@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../shared/components/icon.component';
 import { ConfirmDialogComponent } from '../../shared/components/modal.component';
 import { DataService, Payment, Account, Branch } from '../../core/data.service';
+import { PrintService } from '../../core/print.service';
 
 @Component({
   selector: 'app-payment',
@@ -761,7 +762,11 @@ export class PaymentComponent implements OnInit {
   isPrintModalOpen = false;
   paymentToPrint: Payment | null = null;
 
-  constructor(private dataService: DataService, private cdr: ChangeDetectorRef) {}
+  constructor(
+    private dataService: DataService,
+    private printService: PrintService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit() {
     const today = new Date();
@@ -930,10 +935,37 @@ export class PaymentComponent implements OnInit {
 
   printPayment(p: Payment) {
     this.paymentToPrint = p;
-    this.isPrintModalOpen = true;
+    this.triggerBrowserPrint();
   }
 
   triggerBrowserPrint() {
-    window.print();
+    if (!this.paymentToPrint) return;
+    const p = this.paymentToPrint;
+
+    const rawUser = localStorage.getItem('naipunya_user');
+    let userRole = 'DIRECTOR';
+    if (rawUser) {
+      try {
+        const u = JSON.parse(rawUser);
+        userRole = u.role_name || u.role || 'DIRECTOR';
+      } catch (e) {}
+    }
+
+    const foundBranch = this.branches.find(b => b.name === p.branch || String(b.id) === String(p.branch));
+    const branchAddress = foundBranch?.address ? `${foundBranch.address}, ${foundBranch.city || ''}` : "Opp.Bharat Matha College.,Kollamkudymughal Road,";
+    const phone = foundBranch?.phone || '+91 9544919133';
+
+    this.printService.printPaymentVoucher({
+      companyName: 'Naipunya International',
+      branchAddress: branchAddress,
+      phone: phone,
+      email: 'apply.tkr@naipunnyaint.com',
+      voucherNo: p.voucherNo || ('TKI ' + p.id),
+      date: p.date,
+      paidTo: p.paidTo,
+      amount: Number(p.amount) || 0,
+      particulars: p.remarks || p.category || 'CLEANING WAGES',
+      preparedBy: userRole
+    });
   }
 }

@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ConfirmDialogComponent, ModalComponent } from '../../shared/components/modal.component';
 import { DataService, CourseItem, EnquirySourceItem, StatusItem, FollowupTypeItem, Account } from '../../core/data.service';
 import { NotificationService } from '../../core/notification.service';
+import { PrintService } from '../../core/print.service';
 
 @Component({
   selector: 'app-student-detail',
@@ -1332,7 +1333,14 @@ export class StudentDetailComponent implements OnInit {
     nextDate: ''
   };
 
-  constructor(private route: ActivatedRoute, private router: Router, private mockDataService: DataService, private notify: NotificationService, private cdr: ChangeDetectorRef) {}
+  constructor(
+    private route: ActivatedRoute,
+    private router: Router,
+    private mockDataService: DataService,
+    private notify: NotificationService,
+    private printService: PrintService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit() {
     this.mockDataService.getUserRows().subscribe(users => {
@@ -1514,7 +1522,33 @@ export class StudentDetailComponent implements OnInit {
   }
 
   printReceipt(r: any) {
-    window.print();
+    const rawUser = localStorage.getItem('naipunya_user');
+    let userRole = 'DIRECTOR';
+    if (rawUser) {
+      try {
+        const u = JSON.parse(rawUser);
+        userRole = u.role_name || u.role || 'DIRECTOR';
+      } catch (e) {}
+    }
+
+    const branchAddress = "Major Archbishop's House.,Broadway";
+    const phone = '+91 4842381948';
+
+    this.printService.printCourseReceipt({
+      companyName: 'Naipunya International',
+      branchAddress: branchAddress,
+      phone: phone,
+      email: 'study@naipunnyaint.com',
+      gstin: '32AAATN4410D1ZB',
+      invoiceNumber: r.voucherNo || r.receiptNo || ('COKI' + (r.id || '78')),
+      date: r.date || this.fmtDate(new Date().toISOString()),
+      studentName: this.details.name || this.studentName || 'Student',
+      courseName: this.courseData.course || 'Course',
+      amount: Number(r.amount) || 0,
+      paymentMode: r.account || r.type || 'CASH',
+      balanceFee: this.balanceFee,
+      receivedBy: userRole
+    });
   }
 
   studentId: number | null = null;

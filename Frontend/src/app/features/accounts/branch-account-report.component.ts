@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { DataService, Branch } from '../../core/data.service';
+import { DataService, Branch, BranchAccountReportResult } from '../../core/data.service';
 
 export interface BranchAccountRow {
   slNo: number;
@@ -20,31 +20,27 @@ export interface BranchAccountRow {
   imports: [CommonModule, FormsModule],
   template: `
     <div class="report-page-container">
-      <h1 class="page-title">Branch Account Report</h1>
+      <div class="page-title">Branch Account Report</div>
 
-      <!-- Top Filter Card matching Image 1 -->
+      <!-- Filter Controls matching screenshot -->
       <div class="filter-card">
         <div class="filter-row">
           <div class="filter-field">
             <label class="filter-label">From</label>
-            <div class="date-input-wrap">
-              <input
-                type="date"
-                class="filter-input date-input"
-                [(ngModel)]="filterFrom"
-              />
-            </div>
+            <input
+              type="date"
+              class="filter-input date-input"
+              [(ngModel)]="filterFrom"
+            />
           </div>
 
           <div class="filter-field">
             <label class="filter-label">To</label>
-            <div class="date-input-wrap">
-              <input
-                type="date"
-                class="filter-input date-input"
-                [(ngModel)]="filterTo"
-              />
-            </div>
+            <input
+              type="date"
+              class="filter-input date-input"
+              [(ngModel)]="filterTo"
+            />
           </div>
 
           <div class="filter-field">
@@ -66,195 +62,195 @@ export interface BranchAccountRow {
         </div>
       </div>
 
-      <!-- Report Data Table matching Image 1 -->
-      <div class="table-card">
+      <!-- Table matching screenshot exactly -->
+      <div class="table-container">
         <table class="report-table">
           <thead>
             <tr>
-              <th style="width: 130px;">Date</th>
-              <th>Details</th>
-              <th style="width: 180px;">Voucher Number</th>
-              <th style="width: 140px; text-align: right;">Payment</th>
-              <th style="width: 140px; text-align: right;">Receipt</th>
-              <th>Description</th>
+              <th style="width: 14%;">Date</th>
+              <th style="width: 20%;">Details</th>
+              <th style="width: 18%;"></th>
+              <th style="width: 14%;">Voucher Number</th>
+              <th style="width: 11%;">Payment</th>
+              <th style="width: 11%;">Receipt</th>
+              <th style="width: 12%;">Description</th>
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let row of reportData">
-              <td class="text-secondary">{{ row.date }}</td>
-              <td class="font-bold text-dark">{{ row.details }}</td>
-              <td class="text-secondary">{{ row.voucherNumber }}</td>
-              <td class="text-danger font-bold text-right">
-                {{ row.payment > 0 ? (row.payment | number:'1.2-2') : '-' }}
-              </td>
-              <td class="text-success font-bold text-right">
-                {{ row.receipt > 0 ? (row.receipt | number:'1.2-2') : '-' }}
-              </td>
-              <td class="text-secondary">{{ row.description || '-' }}</td>
+            <!-- 1. Opening Balance Row -->
+            <tr class="data-row opening-row">
+              <td></td>
+              <td>Opening : {{ formattedOpening }}</td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
             </tr>
-            <tr *ngIf="reportData.length === 0 && !isLoading">
-              <td colspan="6" class="empty-state">No transaction records found for the selected period.</td>
+
+            <!-- 2. Transaction Rows -->
+            <tr *ngFor="let row of reportData" class="data-row">
+              <td>{{ row.date }}</td>
+              <td>{{ row.details }}</td>
+              <td></td>
+              <td>{{ row.voucherNumber }}</td>
+              <td>{{ formatAmount(row.payment) }}</td>
+              <td>{{ formatAmount(row.receipt) }}</td>
+              <td>{{ row.description }}</td>
             </tr>
+
+            <!-- Loading indicator row if loading -->
             <tr *ngIf="isLoading">
-              <td colspan="6" class="loading-state">
-                <div class="spinner"></div>
-                Loading transactions...
-              </td>
+              <td colspan="7" class="loading-cell">Loading transactions...</td>
+            </tr>
+
+            <!-- 3. Closing Balance Row -->
+            <tr class="data-row closing-row">
+              <td></td>
+              <td>Closing : {{ formattedClosing }}</td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
             </tr>
           </tbody>
-          <tfoot *ngIf="reportData.length > 0">
-            <tr class="closing-row">
-              <td></td>
-              <td class="closing-text">Closing : {{ closingBalance | number:'1.0-2' }}</td>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-          </tfoot>
         </table>
       </div>
-
-      <!-- Footer credit matching Image 1 -->
-      <div class="footer-credit">By UFS Technologies</div>
     </div>
   `,
   styles: [`
     .report-page-container {
-      padding: 1.75rem 2.25rem;
-      background-color: #f8fafc;
-      min-height: calc(100vh - 56px);
+      padding: 16px 24px;
+      background-color: #f4f6f8;
+      min-height: calc(100vh - 60px);
       box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #333333;
     }
 
     .page-title {
-      font-size: 1.75rem;
-      font-weight: 700;
-      color: #0f172a;
-      margin: 0 0 1.25rem 0;
-      letter-spacing: -0.02em;
+      font-size: 19px;
+      font-weight: 400;
+      color: #374151;
+      margin: 0 0 14px 0;
+      letter-spacing: -0.01em;
     }
 
-    /* Filter Card */
+    /* Filter Bar */
     .filter-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 0.85rem 1.4rem;
-      margin-bottom: 1.5rem;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+      border-top: 1px solid #e2e8f0;
+      padding-top: 14px;
+      margin-bottom: 16px;
     }
 
     .filter-row {
       display: flex;
       align-items: center;
-      gap: 1.5rem;
+      gap: 16px;
       flex-wrap: wrap;
     }
 
     .filter-field {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 8px;
     }
 
     .filter-label {
-      font-size: 0.825rem;
-      font-weight: 600;
-      color: #475569;
-    }
-
-    .date-input-wrap {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
+      font-size: 13px;
+      color: #374151;
+      font-weight: 500;
     }
 
     .filter-input {
-      height: 36px;
-      padding: 0 0.75rem;
-      font-size: 0.825rem;
-      color: #1e293b;
+      height: 30px;
+      padding: 0 8px;
+      font-size: 13px;
+      color: #1f2937;
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border-radius: 2px;
       outline: none;
       box-sizing: border-box;
     }
 
     .date-input {
-      width: 145px;
+      width: 140px;
     }
 
     .filter-select {
-      height: 36px;
-      min-width: 150px;
-      padding: 0 1.75rem 0 0.75rem;
-      font-size: 0.825rem;
-      color: #1e293b;
+      height: 30px;
+      min-width: 160px;
+      padding: 0 8px;
+      font-size: 13px;
+      color: #1f2937;
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border-radius: 2px;
       outline: none;
       cursor: pointer;
     }
 
     .filter-input:focus,
     .filter-select:focus {
-      border-color: #2563eb;
+      border-color: #005696;
     }
 
     .filter-buttons {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
-      margin-left: auto;
+      gap: 8px;
+      margin-left: 6px;
     }
 
     .btn-search {
-      background-color: #2563eb;
+      background-color: #005696;
       color: #ffffff;
       font-weight: 700;
-      font-size: 0.8125rem;
+      font-size: 12px;
       letter-spacing: 0.05em;
-      padding: 0.55rem 1.4rem;
-      border-radius: 4px;
+      padding: 6px 18px;
+      height: 30px;
+      border-radius: 2px;
       border: none;
       cursor: pointer;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: background-color 0.15s ease;
     }
 
     .btn-search:hover {
-      background-color: #1d4ed8;
+      background-color: #004578;
     }
 
     .btn-export {
-      background-color: #0284c7;
+      background-color: #005696;
       color: #ffffff;
       font-weight: 700;
-      font-size: 0.8125rem;
+      font-size: 12px;
       letter-spacing: 0.05em;
-      padding: 0.55rem 1.4rem;
-      border-radius: 4px;
+      padding: 6px 18px;
+      height: 30px;
+      border-radius: 2px;
       border: none;
       cursor: pointer;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: background-color 0.15s ease;
     }
 
     .btn-export:hover {
-      background-color: #0369a1;
+      background-color: #004578;
     }
 
-    /* Table Card */
-    .table-card {
+    /* Table Container & Table matching screenshot */
+    .table-container {
       background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+      overflow-x: auto;
+      border: 1px solid #d1d5db;
     }
 
     .report-table {
@@ -263,111 +259,41 @@ export interface BranchAccountRow {
       text-align: left;
     }
 
-    .report-table thead tr {
-      background-color: #f8fafc;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
     .report-table th {
-      padding: 0.95rem 1.25rem;
-      font-size: 0.8125rem;
-      font-weight: 600;
-      color: #475569;
-    }
-
-    .report-table tbody tr {
-      border-bottom: 1px solid #f1f5f9;
-      transition: background-color 0.15s ease;
-    }
-
-    .report-table tbody tr:last-child {
-      border-bottom: none;
-    }
-
-    .report-table tbody tr:hover {
-      background-color: #fafbfc;
+      background-color: #005696;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border: 1px solid #004c85;
+      white-space: nowrap;
     }
 
     .report-table td {
-      padding: 1.05rem 1.25rem;
-      font-size: 0.85rem;
-      color: #334155;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+      background-color: #ffffff;
     }
 
-    .font-bold {
-      font-weight: 600;
+    .report-table tbody tr:hover td {
+      background-color: #f9fafb;
     }
 
-    .text-dark {
-      color: #0f172a;
-    }
-
-    .text-secondary {
-      color: #64748b;
-    }
-
-    .text-right {
-      text-align: right;
-    }
-
-    .text-danger {
-      color: #dc2626;
-    }
-
-    .text-success {
-      color: #16a34a;
-    }
-
-    .closing-row {
-      background-color: #f8fafc;
-      border-top: 2px solid #e2e8f0;
+    .opening-row td {
+      font-weight: 500;
     }
 
     .closing-row td {
-      padding: 1rem 1.25rem;
-    }
-
-    .closing-text {
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: #334155;
-      letter-spacing: -0.01em;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 3rem;
-      color: #94a3b8;
-    }
-
-    .loading-state {
-      text-align: center;
-      padding: 3rem;
-      color: #64748b;
-    }
-
-    .spinner {
-      width: 24px;
-      height: 24px;
-      border: 3px solid #e2e8f0;
-      border-top-color: #2563eb;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-      display: inline-block;
-      vertical-align: middle;
-      margin-right: 0.5rem;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .footer-credit {
-      text-align: center;
-      margin-top: 3.5rem;
-      font-size: 0.8125rem;
-      color: #94a3b8;
       font-weight: 500;
+    }
+
+    .loading-cell {
+      text-align: center;
+      padding: 24px;
+      color: #64748b;
+      font-style: italic;
     }
   `]
 })
@@ -378,6 +304,11 @@ export class BranchAccountReportComponent implements OnInit {
   filterFrom: string = '';
   filterTo: string = '';
   filterBranch: string = 'All';
+
+  openingBalance: number = 0;
+  totalReceipt: number = 0;
+  totalPayment: number = 0;
+  closingBalance: number = 0;
 
   isLoading: boolean = false;
 
@@ -401,13 +332,21 @@ export class BranchAccountReportComponent implements OnInit {
     this.isLoading = true;
     const branchId = this.filterBranch !== 'All' ? Number(this.filterBranch) : undefined;
     this.dataService.getBranchAccountReport(this.filterFrom, this.filterTo, branchId).subscribe({
-      next: data => {
-        this.reportData = data;
+      next: (res: BranchAccountReportResult) => {
+        this.openingBalance = res.openingBalance;
+        this.totalReceipt = res.totalReceipt;
+        this.totalPayment = res.totalPayment;
+        this.closingBalance = res.closingBalance;
+        this.reportData = res.rows;
         this.isLoading = false;
         this.cdr.markForCheck();
       },
-      error: err => {
+      error: (err: any) => {
         console.error('[BranchAccountReport] Failed to load:', err);
+        this.openingBalance = 0;
+        this.totalReceipt = 0;
+        this.totalPayment = 0;
+        this.closingBalance = 0;
         this.reportData = [];
         this.isLoading = false;
         this.cdr.markForCheck();
@@ -415,45 +354,52 @@ export class BranchAccountReportComponent implements OnInit {
     });
   }
 
-  get totalPayment(): number {
-    return this.reportData.reduce((sum, r) => sum + (Number(r.payment) || 0), 0);
+  get formattedOpening(): string {
+    const num = Number(this.openingBalance) || 0;
+    return num % 1 === 0 ? num.toString() : num.toFixed(2);
   }
 
-  get totalReceipt(): number {
-    return this.reportData.reduce((sum, r) => sum + (Number(r.receipt) || 0), 0);
+  get formattedClosing(): string {
+    const num = Number(this.closingBalance) || 0;
+    return num % 1 === 0 ? num.toString() : num.toFixed(2);
   }
 
-  get closingBalance(): number {
-    return this.totalReceipt - this.totalPayment;
+  formatAmount(val: any): string {
+    if (val === undefined || val === null || val === '') return '';
+    const num = Number(val);
+    if (isNaN(num) || num === 0) return '';
+    return num % 1 === 0 ? num.toString() : num.toFixed(2);
   }
 
   exportToCSV() {
-    if (this.reportData.length === 0) {
-      alert('No data to export.');
-      return;
-    }
-
-    const headers = ['Date', 'Details', 'Voucher Number', 'Payment', 'Receipt', 'Description'];
-    const rows = this.reportData.map(r => [
-      `"${r.date}"`,
-      `"${r.details.replace(/"/g, '""')}"`,
-      `"${r.voucherNumber}"`,
-      r.payment,
-      r.receipt,
-      `"${(r.description || '').replace(/"/g, '""')}"`
-    ]);
+    const headers = ['Date', 'Details', '', 'Voucher Number', 'Payment', 'Receipt', 'Description'];
+    const rows = [
+      // Opening balance row
+      ['', `"Opening : ${this.formattedOpening}"`, '', '', '', '', ''],
+      // Transactions
+      ...this.reportData.map(r => [
+        `"${r.date}"`,
+        `"${(r.details || '').replace(/"/g, '""')}"`,
+        '',
+        `"${r.voucherNumber || ''}"`,
+        this.formatAmount(r.payment),
+        this.formatAmount(r.receipt),
+        `"${(r.description || '').replace(/"/g, '""')}"`
+      ]),
+      // Closing balance row
+      ['', `"Closing : ${this.formattedClosing}"`, '', '', '', '', '']
+    ];
 
     const csvContent = [
       headers.join(','),
-      ...rows.map(e => e.join(',')),
-      ['', `"Closing : ${this.closingBalance}"`, '', '', '', ''].join(',')
+      ...rows.map(e => e.join(','))
     ].join('\n');
 
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     link.setAttribute('href', url);
-    link.setAttribute('download', `Account_Report_${this.filterFrom}_to_${this.filterTo}.csv`);
+    link.setAttribute('download', `Branch_Account_Report_${this.filterFrom}_to_${this.filterTo}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

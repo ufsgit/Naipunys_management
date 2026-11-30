@@ -26,6 +26,31 @@ module.exports = {
     callProcedure('GetFeeReceiptReport', [fromDate, toDate]),
 
   getBranchAccountReport: async (fromDate, toDate, branchId) => {
+    // 1. Calculate Opening Balance prior to fromDate
+    let openingBalance = 0;
+    if (fromDate) {
+      let obRSql = `SELECT COALESCE(SUM(amount), 0) AS total FROM receipts WHERE receipt_date < ?`;
+      const obRParams = [fromDate];
+      if (branchId) {
+        obRSql += ` AND branch_id = ?`;
+        obRParams.push(branchId);
+      }
+      const [rRows] = await pool.query(obRSql, obRParams);
+
+      let obPSql = `SELECT COALESCE(SUM(amount), 0) AS total FROM payments WHERE payment_date < ?`;
+      const obPParams = [fromDate];
+      if (branchId) {
+        obPSql += ` AND branch_id = ?`;
+        obPParams.push(branchId);
+      }
+      const [pRows] = await pool.query(obPSql, obPParams);
+
+      const priorReceipts = Number(rRows[0]?.total || 0);
+      const priorPayments = Number(pRows[0]?.total || 0);
+      openingBalance = priorReceipts - priorPayments;
+    }
+
+    // 2. Fetch period transactions
     let sql = `
       SELECT
         p.payment_date AS date,
@@ -84,9 +109,20 @@ module.exports = {
       params2.push(branchId);
     }
 
-    sql += ` ORDER BY date DESC, voucherNumber DESC`;
+    sql += ` ORDER BY date ASC, voucherNumber ASC`;
 
     const [rows] = await pool.query(sql, [...params1, ...params2]);
-    return rows;
+
+    const totalReceipt = rows.reduce((sum, r) => sum + (Number(r.receipt) || 0), 0);
+    const totalPayment = rows.reduce((sum, r) => sum + (Number(r.payment) || 0), 0);
+    const closingBalance = openingBalance + totalReceipt - totalPayment;
+
+    return {
+      openingBalance,
+      totalReceipt,
+      totalPayment,
+      closingBalance,
+      rows
+    };
   }
 };

@@ -4,6 +4,14 @@ import { catchError, finalize, filter, map, shareReplay, switchMap, take, tap } 
 import { ApiService } from './api.service';
 import { NotificationService } from './notification.service';
 
+export interface BranchAccountReportResult {
+  openingBalance: number;
+  totalReceipt: number;
+  totalPayment: number;
+  closingBalance: number;
+  rows: any[];
+}
+
 export interface Student {
   id: string;
   code: string;
@@ -1611,18 +1619,46 @@ export class DataService {
     });
   }
 
-  getBranchAccountReport(from?: string, to?: string, branchId?: number): Observable<any[]> {
+  getBranchAccountReport(from?: string, to?: string, branchId?: number): Observable<BranchAccountReportResult> {
     return this.api.getBranchAccountReport(from ? this.toYMD(from) : undefined, to ? this.toYMD(to) : undefined, branchId).pipe(
-      map(res => this.unwrap(res).map((r, i) => ({
-        slNo: i + 1,
-        date: this.fmtDate(r.date),
-        details: r.details || '',
-        voucherNumber: r.voucherNumber || '',
-        payment: Number(r.payment) || 0,
-        receipt: Number(r.receipt) || 0,
-        description: r.description || '',
-        branchName: r.branch_name || ''
-      })))
+      map(res => {
+        const payload = res && res.data !== undefined ? res.data : res;
+        let openingBalance = 0;
+        let rawRows: any[] = [];
+        if (Array.isArray(payload)) {
+          rawRows = payload;
+        } else if (payload && typeof payload === 'object') {
+          openingBalance = Number(payload.openingBalance) || 0;
+          rawRows = Array.isArray(payload.rows) ? payload.rows : [];
+        }
+        const rows = rawRows.map((r, i) => ({
+          slNo: i + 1,
+          date: this.fmtDate(r.date),
+          details: r.details || '',
+          voucherNumber: r.voucherNumber || '',
+          payment: Number(r.payment) || 0,
+          receipt: Number(r.receipt) || 0,
+          description: r.description || '',
+          branchName: r.branch_name || ''
+        }));
+        const totalReceipt = payload?.totalReceipt !== undefined 
+          ? Number(payload.totalReceipt) 
+          : rows.reduce((s, r) => s + (Number(r.receipt) || 0), 0);
+        const totalPayment = payload?.totalPayment !== undefined 
+          ? Number(payload.totalPayment) 
+          : rows.reduce((s, r) => s + (Number(r.payment) || 0), 0);
+        const closingBalance = payload?.closingBalance !== undefined 
+          ? Number(payload.closingBalance) 
+          : (openingBalance + totalReceipt - totalPayment);
+
+        return {
+          openingBalance,
+          totalReceipt,
+          totalPayment,
+          closingBalance,
+          rows
+        };
+      })
     );
   }
 }

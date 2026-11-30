@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { IconComponent } from '../../shared/components/icon.component';
 import { ConfirmDialogComponent } from '../../shared/components/modal.component';
 import { DataService, Receipt, Account, Branch } from '../../core/data.service';
+import { PrintService } from '../../core/print.service';
 
 @Component({
   selector: 'app-receipts',
@@ -63,6 +64,7 @@ import { DataService, Receipt, Account, Branch } from '../../core/data.service';
               <th>Details</th>
               <th style="width: 70px; text-align: center;">Edit</th>
               <th style="width: 70px; text-align: center;">Delete</th>
+              <th style="width: 70px; text-align: center;">Print</th>
             </tr>
           </thead>
           <tbody>
@@ -94,9 +96,19 @@ import { DataService, Receipt, Account, Branch } from '../../core/data.service';
                   <app-icon name="trash-2" [size]="14"></app-icon>
                 </button>
               </td>
+              <td style="text-align: center;">
+                <button
+                  type="button"
+                  class="btn-action-print"
+                  (click)="printReceipt(r)"
+                  title="Print Receipt"
+                >
+                  <app-icon name="printer" [size]="14"></app-icon>
+                </button>
+              </td>
             </tr>
             <tr *ngIf="receipts.length === 0">
-              <td colspan="8" class="empty-state">No receipts found for the selected period.</td>
+              <td colspan="9" class="empty-state">No receipts found for the selected period.</td>
             </tr>
           </tbody>
         </table>
@@ -390,7 +402,8 @@ import { DataService, Receipt, Account, Branch } from '../../core/data.service';
 
     /* Action Buttons (Square with rounded corners matching screenshot) */
     .btn-action-edit,
-    .btn-action-delete {
+    .btn-action-delete,
+    .btn-action-print {
       width: 32px;
       height: 32px;
       border-radius: 6px;
@@ -428,6 +441,18 @@ import { DataService, Receipt, Account, Branch } from '../../core/data.service';
       border-color: #ef4444;
       color: #ef4444;
       background-color: #fef2f2;
+    }
+
+    .btn-action-print {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #64748b;
+    }
+
+    .btn-action-print:hover {
+      border-color: #0284c7;
+      color: #0284c7;
+      background-color: #f0f9ff;
     }
 
     /* Total Summary Text */
@@ -674,7 +699,39 @@ export class ReceiptsComponent implements OnInit {
     details: ''
   };
 
-  constructor(private mockDataService: DataService, private cdr: ChangeDetectorRef) {}
+  constructor(
+    private mockDataService: DataService,
+    private printService: PrintService,
+    private cdr: ChangeDetectorRef
+  ) {}
+
+  printReceipt(r: Receipt) {
+    const rawUser = localStorage.getItem('naipunya_user');
+    let userRole = 'DIRECTOR';
+    if (rawUser) {
+      try {
+        const u = JSON.parse(rawUser);
+        userRole = u.role_name || u.role || 'DIRECTOR';
+      } catch (e) {}
+    }
+
+    const foundBranch = this.branches.find(b => b.name === r.branch || String(b.id) === String(r.branch));
+    const branchAddress = foundBranch?.address ? `${foundBranch.address}, ${foundBranch.city || ''}` : "Major Archbishop's House.,Broadway";
+    const phone = foundBranch?.phone || '+91 4842381948';
+
+    this.printService.printGeneralReceipt({
+      companyName: 'Naipunya International',
+      branchAddress: branchAddress,
+      phone: phone,
+      email: 'study@naipunnyaint.com',
+      receiptNumber: String(r.voucherNo || r.receiptNo || r.id || ''),
+      date: r.date,
+      receivedFrom: r.from || r.studentName || 'bank',
+      particulars: r.details || r.remark || r.course || 'cash drawings',
+      amount: Number(r.amount) || 0,
+      receivedBy: userRole
+    });
+  }
 
   ngOnInit() {
     this.mockDataService.getReceipts().subscribe(rcp => {

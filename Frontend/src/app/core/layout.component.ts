@@ -15,9 +15,9 @@ import { DataService } from './data.service';
         <!-- Left: Logo & Navigation Items -->
         <div class="topbar-left-zone">
           <!-- Brand Logo: Naipunnya International Logo -->
-          <a routerLink="/dashboard" class="brand-link" title="Naipunnya International">
+          <div class="brand-link" title="Naipunnya International">
             <img src="logo.webp" alt="Naipunnya International" class="brand-logo-img" />
-          </a>
+          </div>
 
           <!-- Navigation Menu -->
           <nav class="top-nav-menu">
@@ -316,9 +316,9 @@ import { DataService } from './data.service';
     .brand-link {
       display: flex;
       align-items: center;
-      text-decoration: none;
       user-select: none;
       padding: 0.15rem 0;
+      cursor: default;
     }
     .brand-logo-img {
       height: 38px;
@@ -326,10 +326,6 @@ import { DataService } from './data.service';
       max-width: 175px;
       object-fit: contain;
       border-radius: 4px;
-      transition: opacity 0.15s ease;
-    }
-    .brand-logo-img:hover {
-      opacity: 0.92;
     }
 
     /* Navigation Menu */
