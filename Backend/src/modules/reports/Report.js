@@ -6,24 +6,25 @@ module.exports = {
       let query = `
         SELECT s.id, s.name, s.phone, s.branch_id, b.name AS branch_name, s.status, s.admission_date,
           GREATEST(0, s.fees_total - COALESCE(
-            (SELECT SUM(r.amount) FROM receipts r WHERE r.student_id = s.id OR (r.student_id IS NULL AND LOWER(r.received_from) = LOWER(s.name))),
+            (SELECT SUM(r.amount) FROM receipts r WHERE (r.is_delete = 0 OR r.is_delete IS NULL) AND (r.student_id = s.id OR (r.student_id IS NULL AND LOWER(r.received_from) = LOWER(s.name)))),
             s.fees_paid,
             0
           )) AS balance_amount
         FROM students s
         LEFT JOIN branches b ON s.branch_id = b.id
-        WHERE (? IS NULL OR s.branch_id = ?)
+        WHERE (s.is_delete = 0 OR s.is_delete IS NULL)
+          AND (? IS NULL OR s.branch_id = ?)
       `;
       const params = [branchId || null, branchId || null];
-      if (status && status !== 'All') {
+      if (status && status !== 'All' && status !== 'undefined' && status !== 'null') {
         query += ` AND LOWER(s.status) = LOWER(?)`;
         params.push(status);
       }
-      if (fromDate) {
+      if (fromDate && fromDate !== 'undefined' && fromDate !== 'null' && fromDate !== toDate) {
         query += ` AND s.admission_date >= ?`;
         params.push(fromDate);
       }
-      if (toDate) {
+      if (toDate && toDate !== 'undefined' && toDate !== 'null') {
         query += ` AND s.admission_date <= ?`;
         params.push(toDate);
       }
@@ -42,7 +43,7 @@ module.exports = {
     // 1. Calculate Opening Balance prior to fromDate
     let openingBalance = 0;
     if (fromDate) {
-      let obRSql = `SELECT COALESCE(SUM(amount), 0) AS total FROM receipts WHERE receipt_date < ?`;
+      let obRSql = `SELECT COALESCE(SUM(amount), 0) AS total FROM receipts WHERE (is_delete = 0 OR is_delete IS NULL) AND receipt_date < ?`;
       const obRParams = [fromDate];
       if (branchId) {
         obRSql += ` AND branch_id = ?`;
@@ -50,7 +51,7 @@ module.exports = {
       }
       const [rRows] = await pool.query(obRSql, obRParams);
 
-      let obPSql = `SELECT COALESCE(SUM(amount), 0) AS total FROM payments WHERE payment_date < ?`;
+      let obPSql = `SELECT COALESCE(SUM(amount), 0) AS total FROM payments WHERE (is_delete = 0 OR is_delete IS NULL) AND payment_date < ?`;
       const obPParams = [fromDate];
       if (branchId) {
         obPSql += ` AND branch_id = ?`;
@@ -76,7 +77,7 @@ module.exports = {
         b.name AS branch_name
       FROM payments p
       LEFT JOIN branches b ON p.branch_id = b.id
-      WHERE 1=1
+      WHERE (p.is_delete = 0 OR p.is_delete IS NULL)
     `;
     const params1 = [];
     if (fromDate) {
@@ -106,7 +107,7 @@ module.exports = {
       FROM receipts r
       LEFT JOIN students s ON r.student_id = s.id
       LEFT JOIN branches b ON r.branch_id = b.id
-      WHERE 1=1
+      WHERE (r.is_delete = 0 OR r.is_delete IS NULL)
     `;
     const params2 = [];
     if (fromDate) {

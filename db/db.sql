@@ -28,6 +28,7 @@ CREATE TABLE `account_branch_configs` (
   `branch_id` int NOT NULL,
   `opening_balance` decimal(12,2) DEFAULT '0.00',
   `is_selected` tinyint(1) DEFAULT '0',
+  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_account_branch` (`account_id`,`branch_id`),
   KEY `branch_id` (`branch_id`),
@@ -63,6 +64,7 @@ CREATE TABLE `accounts` (
   `status` enum('Active','Inactive') DEFAULT 'Active',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `account_code` (`account_code`),
   KEY `branch_id` (`branch_id`),
@@ -97,6 +99,7 @@ CREATE TABLE `branches` (
   `status` enum('Active','Inactive') DEFAULT 'Active',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `code` (`code`)
 ) ENGINE=InnoDB AUTO_INCREMENT=13 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -128,6 +131,7 @@ CREATE TABLE `company_info` (
   `land_phone` varchar(30) DEFAULT NULL,
   `website` varchar(200) DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -154,6 +158,7 @@ CREATE TABLE `course_branch_fees` (
   `course_id` int NOT NULL,
   `branch_id` int NOT NULL,
   `fee` decimal(10,2) DEFAULT '0.00',
+  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_course_branch` (`course_id`,`branch_id`),
   KEY `branch_id` (`branch_id`),
@@ -188,6 +193,7 @@ CREATE TABLE `courses` (
   `status` enum('Active','Inactive') DEFAULT 'Active',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `code` (`code`),
   KEY `department_id` (`department_id`),
@@ -217,6 +223,7 @@ CREATE TABLE `department_permissions` (
   `branch_name` varchar(100) DEFAULT '',
   `department_name` varchar(100) NOT NULL,
   `sort_order` int DEFAULT '0',
+  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=41 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -246,6 +253,7 @@ CREATE TABLE `departments` (
   `status` enum('Active','Inactive') DEFAULT 'Active',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `code` (`code`),
   KEY `head_of_department_id` (`head_of_department_id`),
@@ -281,6 +289,7 @@ CREATE TABLE `follow_ups` (
   `status` varchar(20) DEFAULT 'Open',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `student_id` (`student_id`),
   KEY `assigned_to_id` (`assigned_to_id`),
@@ -314,6 +323,7 @@ CREATE TABLE `menu_permissions` (
   `has_edit` tinyint(1) DEFAULT '0',
   `has_delete` tinyint(1) DEFAULT '0',
   `sort_order` int DEFAULT '0',
+  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=64 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -348,6 +358,7 @@ CREATE TABLE `payments` (
   `remarks` text,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `voucher_no` (`voucher_no`),
   KEY `account_id` (`account_id`),
@@ -391,6 +402,7 @@ CREATE TABLE `receipts` (
   `remark` text,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `receipt_no` (`receipt_no`),
   KEY `student_id` (`student_id`),
@@ -427,6 +439,7 @@ CREATE TABLE `roles` (
   `status` enum('Active','Inactive') DEFAULT 'Active',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
 ) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -458,6 +471,7 @@ CREATE TABLE `settings` (
   `sort_order` int DEFAULT '0',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=42 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -500,8 +514,13 @@ CREATE TABLE `students` (
   `fees_total` decimal(10,2) DEFAULT '0.00',
   `fees_paid` decimal(10,2) DEFAULT '0.00',
   `status` varchar(30) DEFAULT 'Active',
+  `is_registered` tinyint(1) DEFAULT '0',
+  `registered_by` int DEFAULT NULL,
+  `registered_by_name` varchar(500) DEFAULT NULL,
+  `registered_date` datetime DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `student_code` (`student_code`),
   KEY `course_id` (`course_id`),
@@ -544,6 +563,7 @@ CREATE TABLE `users` (
   `status` enum('Active','Inactive') DEFAULT 'Active',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `is_delete` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `username` (`username`),
   KEY `role_id` (`role_id`),

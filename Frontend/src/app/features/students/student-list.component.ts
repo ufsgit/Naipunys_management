@@ -79,33 +79,38 @@ import { DataService, StudentListRow, Branch, DepartmentItem, UserRow, StatusIte
           </button>
         </div>
 
-        <!-- Dropdown Selectors -->
-        <div class="filter-row-3" *ngIf="showAdvanced">
-          <div class="filter-col">
-            <select class="input-select filter-select" [(ngModel)]="selectedBranch" (change)="applyFilters()">
-              <option value="">All Branches</option>
-              <option *ngFor="let b of branches" [value]="b.name">{{ b.name }}</option>
-            </select>
-          </div>
-
-          <div class="filter-col">
-            <select class="input-select filter-select" [(ngModel)]="selectedDept" (change)="applyFilters()">
-              <option value="">All Departments</option>
+        <!-- Advanced Search Row matching TrackBox screenshot -->
+        <div class="filter-row-adv-panel" *ngIf="showAdvanced">
+          <div class="adv-filter-item">
+            <span class="adv-filter-label">Department</span>
+            <select class="input-select adv-filter-select" [(ngModel)]="selectedDept" (change)="applyFilters()">
+              <option value="All">All</option>
               <option *ngFor="let d of departments" [value]="d.name">{{ d.name }}</option>
             </select>
           </div>
 
-          <div class="filter-col">
-            <select class="input-select filter-select" [(ngModel)]="selectedStatus" (change)="applyFilters()">
-              <option value="">All Statuses</option>
+          <div class="adv-filter-item">
+            <span class="adv-filter-label">To</span>
+            <select class="input-select adv-filter-select" [(ngModel)]="selectedStaff" (change)="applyFilters()">
+              <option value="All">All</option>
+              <option *ngFor="let u of staffOptions" [value]="u.userName">{{ u.userName }}</option>
+            </select>
+          </div>
+
+          <div class="adv-filter-item">
+            <span class="adv-filter-label">Status</span>
+            <select class="input-select adv-filter-select" [(ngModel)]="selectedStatus" (change)="applyFilters()">
+              <option value="All">All</option>
               <option *ngFor="let s of statuses" [value]="s.name">{{ s.name }}</option>
             </select>
           </div>
 
-          <div class="filter-col">
-            <select class="input-select filter-select" [(ngModel)]="selectedStaff" (change)="applyFilters()">
-              <option value="">All Staff</option>
-              <option *ngFor="let u of staffOptions" [value]="u.userName">{{ u.userName }}</option>
+          <div class="adv-filter-item">
+            <span class="adv-filter-label">Registered</span>
+            <select class="input-select adv-filter-select" [(ngModel)]="selectedRegistered" (change)="applyFilters()">
+              <option value="All">All</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
             </select>
           </div>
         </div>
@@ -334,30 +339,49 @@ import { DataService, StudentListRow, Branch, DepartmentItem, UserRow, StatusIte
       background-color: #084d91;
     }
 
-    .filter-row-3 {
+    .filter-row-adv-panel {
       display: flex;
       align-items: center;
       width: 100%;
-      gap: 1.25rem;
+      gap: 1.5rem;
       padding-top: 0.85rem;
       margin-top: 0.5rem;
       border-top: 1px dashed #cbd5e1;
       box-sizing: border-box;
     }
 
-    .filter-col {
+    .adv-filter-item {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .adv-filter-label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    .adv-filter-select {
       flex: 1 1 0;
       min-width: 0;
       width: 100%;
-      display: flex;
+      height: 34px;
+      padding: 0.25rem 0.65rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      background-color: #ffffff;
+      color: #1e293b;
+      cursor: pointer;
     }
 
-    .filter-col .filter-select,
-    .filter-select {
-      width: 100% !important;
-      min-width: 0 !important;
-      box-sizing: border-box !important;
-      height: 36px;
+    .adv-filter-select:focus {
+      outline: none;
+      border-color: #2563eb;
     }
 
     /* Common Input / Select */
@@ -608,10 +632,11 @@ export class StudentListComponent implements OnInit {
   toDate = '';
 
   showAdvanced = false;
-  selectedBranch = '';
-  selectedDept = '';
-  selectedStatus = '';
-  selectedStaff = '';
+  selectedBranch = 'All';
+  selectedDept = 'All';
+  selectedStatus = 'All';
+  selectedStaff = 'All';
+  selectedRegistered = 'All';
 
   branches: Branch[] = [];
   departments: DepartmentItem[] = [];
@@ -659,10 +684,15 @@ export class StudentListComponent implements OnInit {
         if (this.searchField === 'Note' && !s.note.toLowerCase().includes(q)) return false;
       }
       if (this.enquiryType && this.enquiryType !== 'All' && (s.enquiryType || '').toUpperCase() !== this.enquiryType.toUpperCase()) return false;
-      if (this.selectedBranch && s.branch !== this.selectedBranch) return false;
-      if (this.selectedDept && s.department !== this.selectedDept) return false;
-      if (this.selectedStatus && s.status !== this.selectedStatus) return false;
-      if (this.selectedStaff && s.to !== this.selectedStaff) return false;
+      if (this.selectedBranch && this.selectedBranch !== 'All' && s.branch !== this.selectedBranch) return false;
+      if (this.selectedDept && this.selectedDept !== 'All' && s.department !== this.selectedDept) return false;
+      if (this.selectedStatus && this.selectedStatus !== 'All' && s.status !== this.selectedStatus) return false;
+      if (this.selectedStaff && this.selectedStaff !== 'All' && s.to !== this.selectedStaff) return false;
+      if (this.selectedRegistered && this.selectedRegistered !== 'All') {
+        const isReg = Boolean(s.isRegistered) || this.mockDataService.isStudentRegistered(s.name);
+        if (this.selectedRegistered === 'Yes' && !isReg) return false;
+        if (this.selectedRegistered === 'No' && isReg) return false;
+      }
       return true;
     });
   }

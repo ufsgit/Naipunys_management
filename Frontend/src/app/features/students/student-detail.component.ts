@@ -486,7 +486,18 @@ import { PrintService } from '../../core/print.service';
 
               <div class="candidate-btn-group">
                 <button type="button" class="btn-candidate-blue" (click)="setTab('details')">VIEW PROFILE</button>
-                <button type="button" class="btn-candidate-blue" (click)="openRegisterModal()">REGISTER</button>
+                <button
+                  type="button"
+                  class="btn-candidate-blue"
+                  *ngIf="!isRegistered"
+                  (click)="openRegisterModal()"
+                >REGISTER</button>
+                <button
+                  type="button"
+                  class="btn-candidate-blue"
+                  *ngIf="isRegistered"
+                  (click)="openRemoveRegisterModal()"
+                >REMOVE REGISTER</button>
               </div>
             </div>
           </div>
@@ -622,6 +633,37 @@ import { PrintService } from '../../core/print.service';
               <div class="reg-modal-actions">
                 <button type="button" class="btn-reg-confirm" (click)="confirmRegister()">YES</button>
                 <button type="button" class="btn-reg-confirm" (click)="closeRegisterModal()">NO</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Remove Candidate Registration Confirmation Modal -->
+        <div *ngIf="showRemoveRegisterModal" class="reg-modal-backdrop" (click)="closeRemoveRegisterModal()">
+          <div class="reg-modal-card" (click)="$event.stopPropagation()">
+            <div class="reg-modal-header">
+              <span class="reg-modal-title">Candidate Registration</span>
+            </div>
+            <div class="reg-modal-body">
+              <p class="reg-modal-message">Are You sure to Remove Registration of the Candidate ?</p>
+              <div class="reg-modal-actions">
+                <button type="button" class="btn-reg-confirm" (click)="confirmRemoveRegister()">YES</button>
+                <button type="button" class="btn-reg-confirm" (click)="closeRemoveRegisterModal()">NO</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Candidate Registration Result Modal matching TrackBox -->
+        <div *ngIf="showSuccessModal" class="reg-modal-backdrop" (click)="closeSuccessModal()">
+          <div class="reg-modal-card" (click)="$event.stopPropagation()">
+            <div class="reg-modal-header">
+              <span class="reg-modal-title">Candidate Registration</span>
+            </div>
+            <div class="reg-modal-body">
+              <p class="reg-modal-message">{{ successModalMessage }}</p>
+              <div class="reg-modal-actions">
+                <button type="button" class="btn-reg-confirm" (click)="closeSuccessModal()">OK</button>
               </div>
             </div>
           </div>
@@ -1655,6 +1697,9 @@ export class StudentDetailComponent implements OnInit {
           this.courseData.fees = student.feesTotal;
           this.courseData.status = student.status;
           this.courseData.studentIdNumber = student.code;
+          this.isRegistered = this.mockDataService.isStudentRegistered(student.id) ||
+                              this.mockDataService.isStudentRegistered(student.name) ||
+                              Boolean((student as any).isRegistered);
           this.mockDataService.getReceipts().subscribe(receipts => {
             this.receiptsList = receipts
               .filter(r =>
@@ -1945,7 +1990,11 @@ export class StudentDetailComponent implements OnInit {
   }
 
   // Candidate Registration Confirmation Modal
+  isRegistered = false;
   showRegisterModal = false;
+  showRemoveRegisterModal = false;
+  showSuccessModal = false;
+  successModalMessage = 'Registered Successfully';
 
   openRegisterModal() {
     this.showRegisterModal = true;
@@ -1957,7 +2006,50 @@ export class StudentDetailComponent implements OnInit {
 
   confirmRegister() {
     this.showRegisterModal = false;
-    this.setTab('course');
+    this.isRegistered = true;
+    const rawUser = localStorage.getItem('naipunya_user');
+    let currentUserId: number = 1;
+    let currentUserName: string = 'admin';
+    try {
+      if (rawUser) {
+        const parsed = JSON.parse(rawUser);
+        currentUserId = Number(parsed.id) || 1;
+        currentUserName = parsed.username || parsed.name || 'admin';
+      }
+    } catch {}
+    const now = new Date();
+
+    const target = this.studentId || this.studentName;
+    if (target) {
+      this.mockDataService.setStudentRegistered(target, true, currentUserId, now);
+    }
+    this.successModalMessage = 'Registered Successfully';
+    this.showSuccessModal = true;
+    this.cdr.markForCheck();
+  }
+
+  openRemoveRegisterModal() {
+    this.showRemoveRegisterModal = true;
+  }
+
+  closeRemoveRegisterModal() {
+    this.showRemoveRegisterModal = false;
+  }
+
+  confirmRemoveRegister() {
+    this.showRemoveRegisterModal = false;
+    this.isRegistered = false;
+    const target = this.studentId || this.studentName;
+    if (target) {
+      this.mockDataService.setStudentRegistered(target, false);
+    }
+    this.successModalMessage = 'Registration Removed Successfully';
+    this.showSuccessModal = true;
+    this.cdr.markForCheck();
+  }
+
+  closeSuccessModal() {
+    this.showSuccessModal = false;
   }
 
   // Follow-up History Modal State & Data matching reference image

@@ -1,11 +1,48 @@
-const { callProcedure } = require('../../config/db');
+const { pool, callProcedure } = require('../../config/db');
 
 module.exports = {
-  getAll: (branchId, limit, offset) =>
-    callProcedure('GetReceipts', [branchId, limit, offset]),
+  getAll: async (branchId, limit, offset) => {
+    try {
+      let sql = `
+        SELECT r.*, s.name AS student_name, a.name AS to_account_name, b.name AS branch_name
+        FROM receipts r
+        LEFT JOIN students s ON r.student_id = s.id
+        LEFT JOIN accounts a ON r.to_account_id = a.id
+        LEFT JOIN branches b ON r.branch_id = b.id
+        WHERE (r.is_delete = 0 OR r.is_delete IS NULL)
+      `;
+      const params = [];
+      if (branchId) {
+        sql += ` AND r.branch_id = ?`;
+        params.push(branchId);
+      }
+      sql += ` ORDER BY r.receipt_date DESC, r.id DESC`;
+      if (limit) {
+        sql += ` LIMIT ? OFFSET ?`;
+        params.push(Number(limit) || 1000, Number(offset) || 0);
+      }
+      const [rows] = await pool.query(sql, params);
+      return rows;
+    } catch (err) {
+      return callProcedure('GetReceipts', [branchId, limit, offset]);
+    }
+  },
 
-  getById: (id) =>
-    callProcedure('GetReceiptById', [id]),
+  getById: async (id) => {
+    try {
+      const [rows] = await pool.query(`
+        SELECT r.*, s.name AS student_name, a.name AS to_account_name, b.name AS branch_name
+        FROM receipts r
+        LEFT JOIN students s ON r.student_id = s.id
+        LEFT JOIN accounts a ON r.to_account_id = a.id
+        LEFT JOIN branches b ON r.branch_id = b.id
+        WHERE r.id = ? AND (r.is_delete = 0 OR r.is_delete IS NULL)
+      `, [id]);
+      return rows[0] || null;
+    } catch (err) {
+      return callProcedure('GetReceiptById', [id]);
+    }
+  },
 
   create: (data) =>
     callProcedure('CreateReceipt', [
@@ -21,6 +58,13 @@ module.exports = {
       data.voucher_no || '', data.details || '', data.to_account_id || null
     ]),
 
-  remove: (id) =>
-    callProcedure('DeleteReceipt', [id])
+  remove: async (id) => {
+    try {
+      const [res] = await pool.query('UPDATE receipts SET is_delete = 1 WHERE id = ?', [id]);
+      return [{ affected: res.affectedRows }];
+    } catch (err) {
+      console.warn('[Receipt.remove] soft delete error:', err.message);
+      return callProcedure('DeleteReceipt', [id]);
+    }
+  }
 };

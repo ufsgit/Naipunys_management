@@ -9,7 +9,8 @@ module.exports = {
         INNER JOIN students s ON f.student_id = s.id
         LEFT JOIN users u ON f.assigned_to_id = u.id
         LEFT JOIN settings st ON f.followup_type_id = st.id
-        WHERE (? IS NULL OR f.student_id = ?)
+        WHERE (f.is_delete = 0 OR f.is_delete IS NULL)
+          AND (? IS NULL OR f.student_id = ?)
           AND (? IS NULL OR f.status = ?)
         ORDER BY f.followup_date DESC
       `;
@@ -20,8 +21,14 @@ module.exports = {
     }
   },
 
-  getById: (id) =>
-    callProcedure('GetFollowUpById', [id]),
+  getById: async (id) => {
+    try {
+      const [rows] = await pool.query('SELECT * FROM follow_ups WHERE id = ? AND (is_delete = 0 OR is_delete IS NULL)', [id]);
+      return rows[0] || null;
+    } catch (err) {
+      return callProcedure('GetFollowUpById', [id]);
+    }
+  },
 
   create: async (data) => {
     try {
@@ -53,6 +60,13 @@ module.exports = {
       data.followup_date, data.remarks, data.next_followup_date, data.status
     ]),
 
-  remove: (id) =>
-    callProcedure('DeleteFollowUp', [id])
+  remove: async (id) => {
+    try {
+      const [res] = await pool.query('UPDATE follow_ups SET is_delete = 1 WHERE id = ?', [id]);
+      return [{ affected: res.affectedRows }];
+    } catch (err) {
+      console.warn('[FollowUp.remove] soft delete error:', err.message);
+      return callProcedure('DeleteFollowUp', [id]);
+    }
+  }
 };

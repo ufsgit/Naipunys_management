@@ -108,59 +108,91 @@ DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `DeleteAccount`(IN p_id INT)
-BEGIN DELETE FROM accounts WHERE id = p_id; SELECT ROW_COUNT() AS affected; END$$
+BEGIN
+       UPDATE accounts SET is_delete = 1 WHERE id = p_id;
+       SELECT ROW_COUNT() AS affected;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `DeleteBranch`(IN p_id INT)
-BEGIN DELETE FROM branches WHERE id = p_id; SELECT ROW_COUNT() AS affected; END$$
+BEGIN
+       UPDATE branches SET is_delete = 1 WHERE id = p_id;
+       SELECT ROW_COUNT() AS affected;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `DeleteCourse`(IN p_id INT)
 BEGIN
-    DELETE FROM courses WHERE id = p_id; SELECT ROW_COUNT() AS affected;
-END$$
+       UPDATE courses SET is_delete = 1 WHERE id = p_id;
+       SELECT ROW_COUNT() AS affected;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `DeleteDepartment`(IN p_id INT)
-BEGIN DELETE FROM departments WHERE id = p_id; SELECT ROW_COUNT() AS affected; END$$
+BEGIN
+       UPDATE departments SET is_delete = 1 WHERE id = p_id;
+       SELECT ROW_COUNT() AS affected;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `DeleteFollowUp`(IN p_id INT)
-BEGIN DELETE FROM follow_ups WHERE id = p_id; SELECT ROW_COUNT() AS affected; END$$
+BEGIN
+       UPDATE follow_ups SET is_delete = 1 WHERE id = p_id;
+       SELECT ROW_COUNT() AS affected;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `DeletePayment`(IN p_id INT)
-BEGIN DELETE FROM payments WHERE id = p_id; SELECT ROW_COUNT() AS affected; END$$
+BEGIN
+       UPDATE payments SET is_delete = 1 WHERE id = p_id;
+       SELECT ROW_COUNT() AS affected;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `DeleteReceipt`(IN p_id INT)
-BEGIN DELETE FROM receipts WHERE id = p_id; SELECT ROW_COUNT() AS affected; END$$
+BEGIN
+       UPDATE receipts SET is_delete = 1 WHERE id = p_id;
+       SELECT ROW_COUNT() AS affected;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `DeleteRole`(IN p_id INT)
-BEGIN DELETE FROM roles WHERE id = p_id; SELECT ROW_COUNT() AS affected; END$$
+BEGIN
+       UPDATE roles SET is_delete = 1 WHERE id = p_id;
+       SELECT ROW_COUNT() AS affected;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `DeleteSetting`(IN p_id INT)
-BEGIN UPDATE follow_ups SET followup_type_id = NULL WHERE followup_type_id = p_id; DELETE FROM settings WHERE id = p_id; SELECT ROW_COUNT() AS affected; END$$
+BEGIN
+       UPDATE settings SET is_delete = 1 WHERE id = p_id;
+       SELECT ROW_COUNT() AS affected;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `DeleteStudent`(IN p_id INT)
-BEGIN DELETE FROM follow_ups WHERE student_id = p_id; UPDATE receipts SET student_id = NULL WHERE student_id = p_id; DELETE FROM students WHERE id = p_id; SELECT ROW_COUNT() AS affected; END$$
+BEGIN
+       UPDATE follow_ups SET is_delete = 1 WHERE student_id = p_id;
+       UPDATE students SET is_delete = 1 WHERE id = p_id;
+       SELECT ROW_COUNT() AS affected;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `DeleteUser`(IN p_id INT)
-BEGIN DELETE FROM users WHERE id = p_id; SELECT ROW_COUNT() AS affected; END$$
+BEGIN
+       UPDATE users SET is_delete = 1 WHERE id = p_id;
+       SELECT ROW_COUNT() AS affected;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
@@ -173,29 +205,35 @@ DELIMITER ;
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetAccountById`(IN p_id INT)
 BEGIN
-    SELECT a.*, b.name AS branch_name FROM accounts a LEFT JOIN branches b ON a.branch_id = b.id WHERE a.id = p_id;
-END$$
+       SELECT a.*, b.name AS branch_name FROM accounts a 
+       LEFT JOIN branches b ON a.branch_id = b.id 
+       WHERE a.id = p_id AND (a.is_delete = 0 OR a.is_delete IS NULL);
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetAccounts`(IN p_branch_id INT)
 BEGIN
-    SELECT a.*, b.name AS branch_name FROM accounts a
-    LEFT JOIN branches b ON a.branch_id = b.id
-    WHERE (p_branch_id IS NULL OR a.branch_id = p_branch_id) ORDER BY a.id;
-END$$
+       SELECT a.*, b.name AS branch_name FROM accounts a
+       LEFT JOIN branches b ON a.branch_id = b.id
+       WHERE (a.is_delete = 0 OR a.is_delete IS NULL)
+         AND (p_branch_id IS NULL OR a.branch_id = p_branch_id) 
+       ORDER BY a.id;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetBranchById`(IN p_id INT)
-BEGIN SELECT * FROM branches WHERE id = p_id; END$$
+BEGIN 
+       SELECT * FROM branches WHERE id = p_id AND (is_delete = 0 OR is_delete IS NULL); 
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetBranches`()
 BEGIN
-    SELECT * FROM branches WHERE status = 'Active' ORDER BY id;
-END$$
+       SELECT * FROM branches WHERE (is_delete = 0 OR is_delete IS NULL) AND status = 'Active' ORDER BY id;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
@@ -208,23 +246,26 @@ DELIMITER ;
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetCourseById`(IN p_id INT)
 BEGIN
-    SELECT c.*, d.name AS department_name FROM courses c
-    LEFT JOIN departments d ON c.department_id = d.id WHERE c.id = p_id;
-END$$
+       SELECT c.*, d.name AS department_name FROM courses c
+       LEFT JOIN departments d ON c.department_id = d.id 
+       WHERE c.id = p_id AND (c.is_delete = 0 OR c.is_delete IS NULL);
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetCourses`()
 BEGIN
-    SELECT c.*, d.name AS department_name FROM courses c
-    LEFT JOIN departments d ON c.department_id = d.id
-    WHERE c.status = 'Active' ORDER BY c.id;
-END$$
+       SELECT c.*, d.name AS department_name FROM courses c
+       LEFT JOIN departments d ON c.department_id = d.id
+       WHERE (c.is_delete = 0 OR c.is_delete IS NULL) AND c.status = 'Active' ORDER BY c.id;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetDepartmentById`(IN p_id INT)
-BEGIN SELECT * FROM departments WHERE id = p_id; END$$
+BEGIN 
+       SELECT * FROM departments WHERE id = p_id AND (is_delete = 0 OR is_delete IS NULL); 
+     END$$
 DELIMITER ;
 
 DELIMITER $$
@@ -235,8 +276,8 @@ DELIMITER ;
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetDepartments`()
 BEGIN
-    SELECT * FROM departments WHERE status = 'Active' ORDER BY id;
-END$$
+       SELECT * FROM departments WHERE (is_delete = 0 OR is_delete IS NULL) AND status = 'Active' ORDER BY id;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
@@ -252,22 +293,28 @@ DELIMITER ;
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetFollowUpById`(IN p_id INT)
 BEGIN
-    SELECT f.*, s.name AS student_name, u.full_name AS assigned_to_name, st.name AS followup_type_name
-    FROM follow_ups f LEFT JOIN students s ON f.student_id = s.id
-    LEFT JOIN users u ON f.assigned_to_id = u.id LEFT JOIN settings st ON f.followup_type_id = st.id
-    WHERE f.id = p_id;
-END$$
+       SELECT f.*, s.name AS student_name, u.full_name AS assigned_to_name, st.name AS followup_type_name
+       FROM follow_ups f 
+       LEFT JOIN students s ON f.student_id = s.id
+       LEFT JOIN users u ON f.assigned_to_id = u.id 
+       LEFT JOIN settings st ON f.followup_type_id = st.id
+       WHERE f.id = p_id AND (f.is_delete = 0 OR f.is_delete IS NULL);
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetFollowUps`(IN p_student_id INT, IN p_status VARCHAR(20))
 BEGIN
-    SELECT f.*, s.name AS student_name, u.full_name AS assigned_to_name, st.name AS followup_type_name
-    FROM follow_ups f LEFT JOIN students s ON f.student_id = s.id
-    LEFT JOIN users u ON f.assigned_to_id = u.id LEFT JOIN settings st ON f.followup_type_id = st.id
-    WHERE (p_student_id IS NULL OR f.student_id = p_student_id) AND (p_status IS NULL OR f.status = p_status)
-    ORDER BY f.followup_date DESC;
-END$$
+       SELECT f.*, s.name AS student_name, u.full_name AS assigned_to_name, st.name AS followup_type_name
+       FROM follow_ups f 
+       LEFT JOIN students s ON f.student_id = s.id
+       LEFT JOIN users u ON f.assigned_to_id = u.id 
+       LEFT JOIN settings st ON f.followup_type_id = st.id
+       WHERE (f.is_delete = 0 OR f.is_delete IS NULL)
+         AND (p_student_id IS NULL OR f.student_id = p_student_id) 
+         AND (p_status IS NULL OR f.status = p_status)
+       ORDER BY f.followup_date DESC;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
@@ -296,88 +343,116 @@ DELIMITER ;
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetReceiptById`(IN p_id INT)
 BEGIN
-    SELECT r.*, s.name AS student_name FROM receipts r LEFT JOIN students s ON r.student_id = s.id WHERE r.id = p_id;
-END$$
+       SELECT r.*, s.name AS student_name FROM receipts r 
+       LEFT JOIN students s ON r.student_id = s.id 
+       WHERE r.id = p_id AND (r.is_delete = 0 OR r.is_delete IS NULL);
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetReceipts`(IN p_branch_id INT, IN p_limit INT, IN p_offset INT)
-BEGIN SELECT r.*, COALESCE(NULLIF(s.name, ''), r.received_from, '') AS student_name, a.name AS to_account_name, b.name AS branch_name FROM receipts r LEFT JOIN students s ON r.student_id = s.id LEFT JOIN accounts a ON r.to_account_id = a.id LEFT JOIN branches b ON COALESCE(r.branch_id, s.branch_id) = b.id WHERE (p_branch_id IS NULL OR r.branch_id = p_branch_id) ORDER BY r.receipt_date DESC LIMIT p_limit OFFSET p_offset; END$$
+BEGIN 
+       SELECT r.*, COALESCE(NULLIF(s.name, ''), r.received_from, '') AS student_name, a.name AS to_account_name, b.name AS branch_name 
+       FROM receipts r 
+       LEFT JOIN students s ON r.student_id = s.id 
+       LEFT JOIN accounts a ON r.to_account_id = a.id 
+       LEFT JOIN branches b ON COALESCE(r.branch_id, s.branch_id) = b.id 
+       WHERE (r.is_delete = 0 OR r.is_delete IS NULL)
+         AND (p_branch_id IS NULL OR r.branch_id = p_branch_id) 
+       ORDER BY r.receipt_date DESC 
+       LIMIT p_limit OFFSET p_offset; 
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetRoles`()
 BEGIN
-      SELECT id, name, role_under, status, created_at, updated_at
-      FROM roles
-      WHERE status = 'Active'
-      ORDER BY id;
-    END$$
+       SELECT id, name, role_under, status, created_at, updated_at
+       FROM roles
+       WHERE (is_delete = 0 OR is_delete IS NULL) AND status = 'Active'
+       ORDER BY id;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetSettingsByType`(IN p_type VARCHAR(50))
 BEGIN
-    SELECT * FROM settings WHERE type = p_type AND status = 'Active' ORDER BY sort_order;
-END$$
+       SELECT * FROM settings 
+       WHERE type = p_type AND (is_delete = 0 OR is_delete IS NULL) AND status = 'Active' 
+       ORDER BY sort_order;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetStudentById`(IN p_id INT)
 BEGIN
-        SELECT s.*, 
-               c.name AS course_name, 
-               b.name AS branch_name, 
-               d.name AS department_name,
-               (SELECT f.next_followup_date FROM follow_ups f WHERE f.student_id = s.id ORDER BY f.id DESC LIMIT 1) AS next_followup_date,
-               (SELECT f.remarks FROM follow_ups f WHERE f.student_id = s.id ORDER BY f.id DESC LIMIT 1) AS latest_followup_remark,
-               (SELECT f.status FROM follow_ups f WHERE f.student_id = s.id ORDER BY f.id DESC LIMIT 1) AS latest_followup_status
-        FROM students s
-        LEFT JOIN courses c ON s.course_id = c.id
-        LEFT JOIN branches b ON s.branch_id = b.id
-        LEFT JOIN departments d ON s.department_id = d.id
-        WHERE s.id = p_id;
-    END$$
+       SELECT s.*, 
+              c.name AS course_name, 
+              b.name AS branch_name, 
+              d.name AS department_name,
+              ru.username AS registered_by_username,
+              ru.full_name AS registered_by_name,
+              (SELECT f.next_followup_date FROM follow_ups f WHERE f.student_id = s.id AND (f.is_delete = 0 OR f.is_delete IS NULL) ORDER BY f.id DESC LIMIT 1) AS next_followup_date,
+              (SELECT f.remarks FROM follow_ups f WHERE f.student_id = s.id AND (f.is_delete = 0 OR f.is_delete IS NULL) ORDER BY f.id DESC LIMIT 1) AS latest_followup_remark,
+              (SELECT f.status FROM follow_ups f WHERE f.student_id = s.id AND (f.is_delete = 0 OR f.is_delete IS NULL) ORDER BY f.id DESC LIMIT 1) AS latest_followup_status
+       FROM students s
+       LEFT JOIN courses c ON s.course_id = c.id
+       LEFT JOIN branches b ON s.branch_id = b.id
+       LEFT JOIN departments d ON s.department_id = d.id
+       LEFT JOIN users ru ON s.registered_by = ru.id
+       WHERE s.id = p_id AND (s.is_delete = 0 OR s.is_delete IS NULL);
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetStudents`(IN p_branch_id INT, IN p_status VARCHAR(30), IN p_limit INT, IN p_offset INT)
 BEGIN
-        SELECT s.*, 
-               c.name AS course_name, 
-               b.name AS branch_name, 
-               d.name AS department_name,
-               (SELECT f.next_followup_date FROM follow_ups f WHERE f.student_id = s.id ORDER BY f.id DESC LIMIT 1) AS next_followup_date,
-               (SELECT f.remarks FROM follow_ups f WHERE f.student_id = s.id ORDER BY f.id DESC LIMIT 1) AS latest_followup_remark,
-               (SELECT f.status FROM follow_ups f WHERE f.student_id = s.id ORDER BY f.id DESC LIMIT 1) AS latest_followup_status,
-               (SELECT u.username FROM follow_ups f LEFT JOIN users u ON f.assigned_to_id = u.id WHERE f.student_id = s.id ORDER BY f.id DESC LIMIT 1) AS assigned_to_name
-        FROM students s
-        LEFT JOIN courses c ON s.course_id = c.id
-        LEFT JOIN branches b ON s.branch_id = b.id
-        LEFT JOIN departments d ON s.department_id = d.id
-        WHERE (p_branch_id IS NULL OR s.branch_id = p_branch_id)
-          AND (p_status IS NULL OR s.status = p_status)
-        ORDER BY s.created_at DESC
-        LIMIT p_limit OFFSET p_offset;
-    END$$
+       SELECT s.*, 
+              c.name AS course_name, 
+              b.name AS branch_name, 
+              d.name AS department_name,
+              ru.username AS registered_by_username,
+              ru.full_name AS registered_by_name,
+              (SELECT f.next_followup_date FROM follow_ups f WHERE f.student_id = s.id AND (f.is_delete = 0 OR f.is_delete IS NULL) ORDER BY f.id DESC LIMIT 1) AS next_followup_date,
+              (SELECT f.remarks FROM follow_ups f WHERE f.student_id = s.id AND (f.is_delete = 0 OR f.is_delete IS NULL) ORDER BY f.id DESC LIMIT 1) AS latest_followup_remark,
+              (SELECT f.status FROM follow_ups f WHERE f.student_id = s.id AND (f.is_delete = 0 OR f.is_delete IS NULL) ORDER BY f.id DESC LIMIT 1) AS latest_followup_status,
+              (SELECT u.username FROM follow_ups f LEFT JOIN users u ON f.assigned_to_id = u.id WHERE f.student_id = s.id AND (f.is_delete = 0 OR f.is_delete IS NULL) ORDER BY f.id DESC LIMIT 1) AS assigned_to_name
+       FROM students s
+       LEFT JOIN courses c ON s.course_id = c.id
+       LEFT JOIN branches b ON s.branch_id = b.id
+       LEFT JOIN departments d ON s.department_id = d.id
+       LEFT JOIN users ru ON s.registered_by = ru.id
+       WHERE (s.is_delete = 0 OR s.is_delete IS NULL)
+         AND (p_branch_id IS NULL OR s.branch_id = p_branch_id)
+         AND (p_status IS NULL OR s.status = p_status)
+       ORDER BY s.created_at DESC
+       LIMIT p_limit OFFSET p_offset;
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetUserById`(IN p_id INT)
 BEGIN
-    SELECT u.id, u.username, u.full_name, u.email, u.phone, u.status, u.role_id, u.branch_id, r.name AS role_name, b.name AS branch_name
-    FROM users u LEFT JOIN roles r ON u.role_id = r.id LEFT JOIN branches b ON u.branch_id = b.id WHERE u.id = p_id;
-END$$
+       SELECT u.id, u.username, u.full_name, u.email, u.phone, u.status, u.role_id, u.branch_id, u.is_delete,
+              r.name AS role_name, b.name AS branch_name
+       FROM users u 
+       LEFT JOIN roles r ON u.role_id = r.id 
+       LEFT JOIN branches b ON u.branch_id = b.id 
+       WHERE u.id = p_id AND (u.is_delete = 0 OR u.is_delete IS NULL);
+     END$$
 DELIMITER ;
 
 DELIMITER $$
 CREATE DEFINER=`root`@`localhost` PROCEDURE `GetUsers`()
 BEGIN
-    SELECT u.id, u.username, u.full_name, u.email, u.phone, u.status,
-           r.name AS role_name, b.name AS branch_name
-    FROM users u LEFT JOIN roles r ON u.role_id = r.id
-    LEFT JOIN branches b ON u.branch_id = b.id ORDER BY u.id;
-END$$
+       SELECT u.id, u.username, u.full_name, u.email, u.phone, u.status, u.role_id, u.branch_id, u.is_delete,
+              r.name AS role_name, b.name AS branch_name
+       FROM users u 
+       LEFT JOIN roles r ON u.role_id = r.id
+       LEFT JOIN branches b ON u.branch_id = b.id
+       WHERE (u.is_delete = 0 OR u.is_delete IS NULL)
+       ORDER BY u.id;
+     END$$
 DELIMITER ;
 
 DELIMITER $$

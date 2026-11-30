@@ -347,13 +347,14 @@ export class FeePendingReportComponent implements OnInit {
   }
 
   loadData() {
-    const branchObj = this.selectedBranch !== 'All' ? this.branches.find(b => b.name === this.selectedBranch) : null;
+    const branchObj = (this.selectedBranch && this.selectedBranch !== 'All') ? this.branches.find(b => b.name === this.selectedBranch) : null;
     const branchId = branchObj ? Number(branchObj.id) : undefined;
+    const isCustomRange = this.fromDate && this.toDate && this.fromDate !== this.toDate;
 
     this.mockDataService.fetchFeePendingReport({
       branchId,
-      status: this.selectedStatus !== 'All' ? this.selectedStatus : undefined,
-      from: this.fromDate || undefined,
+      status: (this.selectedStatus && this.selectedStatus !== 'All') ? this.selectedStatus : undefined,
+      from: isCustomRange ? this.fromDate : undefined,
       to: this.toDate || undefined
     }).subscribe({
       next: data => {

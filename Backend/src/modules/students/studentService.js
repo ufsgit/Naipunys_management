@@ -28,6 +28,18 @@ const updateStudent = async (id, data) => {
   return getStudent(id);
 };
 
+const updateRegistration = async (idOrName, data) => {
+  const numId = Number(idOrName);
+  if (!isNaN(numId) && numId > 0) {
+    await Student.updateRegistration(numId, data.is_registered, data.registered_by, data.registered_date);
+    return getStudent(numId);
+  } else {
+    await Student.updateRegistrationByName(idOrName, data.is_registered, data.registered_by, data.registered_date);
+    const students = await Student.getAll(null, null, 100, 0);
+    return students.find(s => s.name?.toLowerCase() === String(idOrName).toLowerCase()) || null;
+  }
+};
+
 const deleteStudent = async (id) => {
   const result = await Student.remove(id);
   return result[0]?.affected > 0;
@@ -38,5 +50,6 @@ module.exports = {
   getStudent,
   createStudent,
   updateStudent,
+  updateRegistration,
   deleteStudent
 };

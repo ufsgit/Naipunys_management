@@ -32,6 +32,9 @@ export interface Student {
   followupType?: string;
   nextFollowupDate?: string;
   parentsMobile?: string;
+  isRegistered?: boolean;
+  registeredDate?: string;
+  registeredBy?: string;
 }
 
 export interface StudentListRow {
@@ -48,6 +51,9 @@ export interface StudentListRow {
   from: string;
   branch?: string;
   enquiryType?: string;
+  isRegistered?: boolean;
+  registeredDate?: string;
+  registeredBy?: string;
 }
 
 export interface StudentFollowUp {
@@ -321,6 +327,88 @@ export class DataService {
   private roles$ = new BehaviorSubject<RoleRow[]>([]);
 
 
+  private registeredStudentKeys = new Set<string>(
+    (() => {
+      try {
+        return JSON.parse(localStorage.getItem('naipunya_registered_students') || '[]');
+      } catch {
+        return [];
+      }
+    })()
+  );
+
+  isStudentRegistered(idOrName: string | number | null | undefined): boolean {
+    if (!idOrName) return false;
+    const key = String(idOrName).toLowerCase();
+    return this.registeredStudentKeys.has(key);
+  }
+
+  setStudentRegistered(
+    idOrName: string | number | null | undefined,
+    isRegistered: boolean,
+    registeredBy: string | number = 1,
+    registeredDate?: string | Date
+  ) {
+    if (!idOrName) return;
+    const key = String(idOrName).toLowerCase();
+    const regDateStr = isRegistered ? (registeredDate ? new Date(registeredDate).toISOString() : new Date().toISOString()) : '';
+
+    if (isRegistered) {
+      this.registeredStudentKeys.add(key);
+    } else {
+      this.registeredStudentKeys.delete(key);
+    }
+
+    const current = this.students$.value || [];
+    const updated = current.map(s => {
+      if (String(s.id).toLowerCase() === key || String(s.name).toLowerCase() === key) {
+        if (isRegistered) {
+          this.registeredStudentKeys.add(String(s.id).toLowerCase());
+          this.registeredStudentKeys.add(String(s.name).toLowerCase());
+        } else {
+          this.registeredStudentKeys.delete(String(s.id).toLowerCase());
+          this.registeredStudentKeys.delete(String(s.name).toLowerCase());
+        }
+        return {
+          ...s,
+          isRegistered,
+          registeredBy: isRegistered ? String(registeredBy) : '',
+          registeredDate: isRegistered ? regDateStr : ''
+        };
+      }
+      return s;
+    });
+    this.students$.next(updated);
+
+    try {
+      localStorage.setItem('naipunya_registered_students', JSON.stringify(Array.from(this.registeredStudentKeys)));
+    } catch {}
+
+    const currentList = this.studentListRows$.value || [];
+    const updatedList = currentList.map(s => {
+      if (String(s.slNo).toLowerCase() === key || String(s.name).toLowerCase() === key) {
+        return {
+          ...s,
+          isRegistered,
+          registeredBy: isRegistered ? String(registeredBy) : '',
+          registeredDate: isRegistered ? regDateStr : ''
+        };
+      }
+      return s;
+    });
+    this.studentListRows$.next(updatedList);
+
+    // Call API to persist to MySQL database
+    this.api.updateStudentRegistration(idOrName, {
+      is_registered: isRegistered,
+      registered_by: isRegistered ? (Number(registeredBy) || 1) : null,
+      registered_date: isRegistered ? (registeredDate || new Date()) : null
+    }).subscribe({
+      next: () => {},
+      error: (err: any) => console.warn('[DataService] updateStudentRegistration API fallback:', err?.message)
+    });
+  }
+
   constructor(private api: ApiService, private appRef: ApplicationRef, private notify: NotificationService) {}
 
   // ---------- helpers ----------
@@ -529,7 +617,12 @@ export class DataService {
         to: toStaff,
         from: fromStaff,
         branch: s.branch_name || '',
-        enquiryType: s.enquiry_type || ''
+        enquiryType: s.enquiry_type || '',
+        isRegistered: Boolean(s.is_registered) ||
+                      this.registeredStudentKeys.has(String(s.id || '').toLowerCase()) ||
+                      this.registeredStudentKeys.has(String(s.name || '').toLowerCase()),
+        registeredDate: s.registered_date ? String(s.registered_date) : '',
+        registeredBy: s.registered_by_name || s.registered_by_username || (s.registered_by ? String(s.registered_by) : '')
       };
     });
   }
@@ -554,13 +647,27 @@ export class DataService {
       assignedTo: s.assigned_to_name || '',
       followupType: s.followup_type || '',
       nextFollowupDate: s.next_followup_date || '',
-      parentsMobile: s.parents_mobile || s.phone || ''
+      parentsMobile: s.parents_mobile || s.phone || '',
+      isRegistered: Boolean(s.is_registered) ||
+                    this.registeredStudentKeys.has(String(s.id || '').toLowerCase()) ||
+                    this.registeredStudentKeys.has(String(s.name || '').toLowerCase()),
+      registeredDate: s.registered_date ? String(s.registered_date) : '',
+      registeredBy: s.registered_by_name || s.registered_by_username || (s.registered_by ? String(s.registered_by) : '')
     }));
   }
 
   private loadStudentData(force = false): Observable<void> {
     return this.ensureLoaded('students', this.api.getStudents({ limit: 100 }), res => {
       const rows = this.unwrap(res);
+      rows.forEach((s: any) => {
+        if (s.is_registered) {
+          if (s.id) this.registeredStudentKeys.add(String(s.id).toLowerCase());
+          if (s.name) this.registeredStudentKeys.add(String(s.name).toLowerCase());
+        }
+      });
+      try {
+        localStorage.setItem('naipunya_registered_students', JSON.stringify(Array.from(this.registeredStudentKeys)));
+      } catch {}
       this.studentListRows$.next(this.mapStudentListRows(rows));
       this.students$.next(this.mapStudentRows(rows));
     }, force);
@@ -635,7 +742,7 @@ export class DataService {
         phoneNumber: f.phone || '',
         informationStatus: f.status || '',
         balanceAmount: Number(f.balance_amount) || 0,
-        branch: this.branchName(f.branch_id),
+        branch: f.branch_name || this.branchName(f.branch_id),
         admissionDate: f.admission_date || ''
       })));
     }, force)));
@@ -791,7 +898,7 @@ export class DataService {
         phoneNumber: f.phone || '',
         informationStatus: f.status || '',
         balanceAmount: Number(f.balance_amount) || 0,
-        branch: this.branchName(f.branch_id),
+        branch: f.branch_name || this.branchName(f.branch_id),
         admissionDate: f.admission_date || ''
       }));
     }))));

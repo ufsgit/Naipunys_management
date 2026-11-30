@@ -49,4 +49,18 @@ const remove = async (req, res, next) => {
   }
 };
 
-module.exports = { getAll, getOne, create, update, remove };
+const register = async (req, res, next) => {
+  try {
+    const { is_registered, registered_by, registered_date } = req.body;
+    const student = await studentService.updateRegistration(req.params.id, {
+      is_registered: is_registered !== undefined ? Boolean(is_registered) : true,
+      registered_by: registered_by !== undefined ? registered_by : (req.user?.id || 1),
+      registered_date: registered_date || new Date()
+    });
+    return success(res, student, 'Registration status updated');
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { getAll, getOne, create, update, register, remove };

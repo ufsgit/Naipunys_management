@@ -39,6 +39,9 @@ export class ApiService {
   updateStudent(id: number, data: any): Observable<any> {
     return this.http.put<any>(`${this.base}/students/${id}`, data);
   }
+  updateStudentRegistration(id: number | string, data: any): Observable<any> {
+    return this.http.post<any>(`${this.base}/students/${id}/register`, data);
+  }
   deleteStudent(id: number): Observable<any> {
     return this.http.delete<any>(`${this.base}/students/${id}`);
   }
@@ -107,7 +110,16 @@ export class ApiService {
 
   // Reports
   getFeePendingReport(params?: any): Observable<any> {
-    return this.http.get<any>(`${this.base}/reports/fee-pending`, { params: params || {} });
+    const cleanParams: any = {};
+    if (params) {
+      Object.keys(params).forEach(k => {
+        const v = params[k];
+        if (v !== undefined && v !== null && v !== 'undefined' && v !== 'null' && v !== 'All') {
+          cleanParams[k] = v;
+        }
+      });
+    }
+    return this.http.get<any>(`${this.base}/reports/fee-pending`, { params: cleanParams });
   }
   getFeeReceiptReport(from: string, to: string): Observable<any> {
     return this.http.get<any>(`${this.base}/reports/fee-receipt`, { params: { from, to } });
