@@ -1971,7 +1971,7 @@ export class StudentDetailComponent implements OnInit {
     return `${day}-${months[date.getMonth()]}-${date.getFullYear()}`;
   }
 
-  onSave(andSend = false) {
+  onSave() {
     if (!this.studentId) return;
 
     if (this.activeTab === 'followup') {
@@ -2043,12 +2043,7 @@ export class StudentDetailComponent implements OnInit {
       status: this.courseData.status || 'Active',
       note: this.details.note || ''
     }).subscribe({
-      next: () => {
-        this.notify.show(`Saved changes for ${this.details.name || this.studentName}`, 'Success', 'primary');
-        if (andSend) {
-          this.router.navigate(['/students/list']);
-        }
-      },
+      next: () => this.notify.show(`Saved changes for ${this.details.name || this.studentName}`, 'Success', 'primary'),
       error: e => {
         console.error('[StudentDetail] save failed:', e);
         this.notify.show('Failed to save student details.', 'Error', 'danger');
@@ -2057,7 +2052,7 @@ export class StudentDetailComponent implements OnInit {
   }
 
   onSaveAndSend() {
-    this.onSave(true);
+    this.onSave();
   }
 
   onNew() {
