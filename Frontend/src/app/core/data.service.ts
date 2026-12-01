@@ -608,9 +608,9 @@ export class DataService {
       return {
         slNo: Number(s.id) || i + 1,
         name: s.name || '',
-        note: s.course_name || '',
+        note: s.note || s.course_name || '',
         mobile: s.phone || '',
-        remark: s.course_name || '',
+        remark: s.latest_followup_remark || '',
         nextFollowUp: nextDate ? this.fmtDate(nextDate) : (latestF?.nextFollowUpDate ? this.fmtDate(latestF.nextFollowUpDate) : ''),
         department: s.department_name || '',
         status: s.status || '',
@@ -757,6 +757,7 @@ export class DataService {
         phone: f.student_phone || '',
         course: '',
         date: f.followup_date || '',
+        entryTime: f.created_at ? new Date(f.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '',
         type: f.followup_type_name || '',
         enquirySource: '',
         remark: f.remarks || '',
@@ -949,14 +950,14 @@ export class DataService {
     }))));
   }
 
-  addStudent(student: any): void {
+  addStudent(student: any): Observable<any> {
     const matchedBranch = student.branch
       ? this.branchesCache.find(b => String(b.name).toLowerCase() === String(student.branch).toLowerCase())
       : null;
     const branchId = student.branch_id || (matchedBranch ? Number(matchedBranch.id) : null);
     const deptId = student.department_id || (student.department ? this.departmentIdByName[student.department] || null : null);
 
-    this.api.createStudent({
+    return this.api.createStudent({
       student_code: student.code || `STU-${Date.now()}`,
       name: student.name || '',
       phone: student.phone || '',
@@ -975,33 +976,36 @@ export class DataService {
       admission_date: student.admission_date || student.admissionDate || null,
       fees_total: student.fees_total || student.feesTotal || 0,
       fees_paid: student.fees_paid || student.feesPaid || 0,
-      status: student.status || 'Active'
-    }).subscribe({
-      next: (res: any) => {
+      status: student.status || 'Active',
+      note: student.note || ''
+    }).pipe(
+      switchMap((res: any) => {
         const createdStudent: any = this.unwrap(res);
         const newStudentId = Array.isArray(createdStudent) ? createdStudent[0]?.id : createdStudent?.id;
-        if (student.nextFollowupDate && newStudentId) {
-          this.api.createFollowUp({
+        if ((student.nextFollowupDate || student.followupRemarks || student.remarks) && newStudentId) {
+          return this.api.createFollowUp({
             student_id: newStudentId,
             assigned_to_id: null,
             followup_type_id: null,
             followup_date: student.admission_date || student.admissionDate || new Date().toISOString().slice(0, 10),
             remarks: student.followupRemarks || student.remarks || '',
-            next_followup_date: student.nextFollowupDate,
+            next_followup_date: student.nextFollowupDate || null,
             status: student.followupStatus || 'Open'
-          }).subscribe({
-            next: () => {
+          }).pipe(
+            switchMap(() => {
               this.refreshFollowUps();
-              this.refreshStudents();
-            },
-            error: () => this.refreshStudents()
-          });
-        } else {
-          this.refreshStudents();
+              return this.loadStudentData(true);
+            }),
+            catchError(() => this.loadStudentData(true))
+          );
         }
-      },
-      error: err => console.error('[ApiService] create student failed:', err)
-    });
+        return this.loadStudentData(true);
+      }),
+      catchError(err => {
+        console.error('[ApiService] create student failed:', err);
+        throw err;
+      })
+    );
   }
 
   setBranch(branch: string): void { this.currentBranchSubject.next(branch); }
@@ -1148,7 +1152,7 @@ export class DataService {
   }
 
   addStudentListRow(row: Omit<StudentListRow, 'slNo'>) {
-    this.addStudent(row);
+    this.addStudent(row).subscribe();
   }
   updateStudentListRow(slNo: number, updated: Partial<StudentListRow>) {
     this.api.updateStudent(slNo, {
@@ -1161,6 +1165,7 @@ export class DataService {
     course?: string; branch?: string; department?: string;
     feesTotal?: number; feesPaid?: number; status?: string;
     assignedTo?: string; followupType?: string; nextFollowupDate?: string;
+    note?: string;
   }) {
     const matchedCourse = data.course
       ? this.courseItems$.value.find(c => c.name.toLowerCase() === String(data.course).toLowerCase())
@@ -1183,6 +1188,7 @@ export class DataService {
     if (data.assignedTo !== undefined) payload.assigned_to = data.assignedTo;
     if (data.followupType !== undefined) payload.followup_type = data.followupType;
     if (data.nextFollowupDate !== undefined) payload.next_followup_date = data.nextFollowupDate;
+    if (data.note !== undefined) payload.note = data.note;
 
     return this.api.updateStudent(id, payload).pipe(
       tap(() => {
@@ -1588,10 +1594,18 @@ export class DataService {
     );
     if (matchedUser) assignedUserId = Number(matchedUser.slNo);
 
+    let followupTypeId: number | null = null;
+    if (item.type) {
+      const matchedType = (this.followupTypeItems$.value || []).find(
+        t => String(t.name || '').toLowerCase() === String(item.type).toLowerCase()
+      );
+      if (matchedType) followupTypeId = Number(matchedType.slNo);
+    }
+
     const payload = {
       student_id: sId,
       assigned_to_id: assignedUserId,
-      followup_type_id: null,
+      followup_type_id: followupTypeId,
       followup_date: item.date || new Date().toISOString().slice(0, 10),
       remarks: item.remark || '',
       next_followup_date: item.nextFollowUpDate || null,

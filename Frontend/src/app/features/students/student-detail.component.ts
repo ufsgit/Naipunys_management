@@ -590,35 +590,53 @@ import { PrintService } from '../../core/print.service';
           <button type="button" class="btn-action btn-close-purple" (click)="onClose()">CLOSE</button>
         </div>
 
-        <!-- Follow-up History Modal -->
-        <div *ngIf="showHistoryModal" class="history-modal-backdrop" (click)="closeHistoryModal()">
-          <div class="history-modal-card" (click)="$event.stopPropagation()">
-            <div class="history-modal-top">
-              <div class="history-modal-title">Follow-up Call History : {{ studentName }}</div>
-              <button type="button" class="history-modal-close" (click)="closeHistoryModal()">&times;</button>
-            </div>
-            <div class="history-scroll-box">
-              <table class="history-grid-table">
-                <thead>
-                  <tr>
-                    <th>Next FollowUp</th>
-                    <th>Department</th>
-                    <th>Status</th>
-                    <th>To</th>
-                    <th>From</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let h of historyList" [class.red-text]="h.isOverdue">
-                    <td>{{ h.nextFollowup }}</td>
-                    <td>{{ h.department }}</td>
-                    <td>{{ h.status }}</td>
-                    <td>{{ h.to }}</td>
-                    <td>{{ h.from }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+        <!-- Inline Follow-up History Section with horizontal scroll -->
+        <div *ngIf="showHistoryModal" class="history-inline-card">
+          <div class="history-inline-header">History</div>
+          <div class="history-scroll-box">
+            <table class="history-grid-table">
+              <thead>
+                <tr>
+                  <th>Sl.No</th>
+                  <th>Entry Date</th>
+                  <th>Entry Time</th>
+                  <th>Remark</th>
+                  <th>Next Follow Up</th>
+                  <th>Department</th>
+                  <th>Status</th>
+                  <th>Branch</th>
+                  <th>FollowUpType</th>
+                  <th>To</th>
+                  <th>From</th>
+                  <th>Edit</th>
+                  <th>Delete</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let h of historyList; let i = index" [class.red-text]="h.isOverdue">
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ h.entryDate }}</td>
+                  <td>{{ h.entryTime }}</td>
+                  <td>{{ h.remark }}</td>
+                  <td>{{ h.nextFollowup }}</td>
+                  <td>{{ h.department }}</td>
+                  <td>{{ h.status }}</td>
+                  <td>{{ h.branch }}</td>
+                  <td>{{ h.followupType }}</td>
+                  <td>{{ h.to }}</td>
+                  <td>{{ h.from }}</td>
+                  <td>
+                    <button type="button" class="btn-icon-action" title="Edit" (click)="editHistoryItem(h)">&#9998;</button>
+                  </td>
+                  <td>
+                    <button type="button" class="btn-icon-action btn-icon-delete" title="Delete" (click)="deleteHistoryItem(h, i)">&#128465;</button>
+                  </td>
+                </tr>
+                <tr *ngIf="historyList.length === 0">
+                  <td colspan="13" style="text-align: center; color: #64748b; padding: 1rem;">No follow-up history found.</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </div>
 
@@ -1386,7 +1404,61 @@ import { PrintService } from '../../core/print.service';
       background-color: #004c82;
     }
 
-    /* History Modal & Exact Reference Table */
+    /* Inline History Card & Horizontal Scroll Table */
+    .history-inline-card {
+      margin-top: 1.25rem;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 1rem 1.25rem;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .history-inline-header {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 0.75rem;
+    }
+    .history-scroll-box {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+    }
+    .history-grid-table {
+      width: 1950px;
+      min-width: 1950px;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .history-grid-table th {
+      background-color: #0b62b6;
+      color: #ffffff;
+      font-weight: 600;
+      text-align: left;
+      padding: 0.55rem 0.75rem;
+      white-space: nowrap;
+    }
+    .history-grid-table td {
+      padding: 0.55rem 0.75rem;
+      border-bottom: 1px solid #e2e8f0;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+    .btn-icon-action {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: #0b62b6;
+      font-size: 0.95rem;
+      padding: 0.15rem 0.35rem;
+    }
+    .btn-icon-delete {
+      color: #dc2626;
+    }
     .history-modal-backdrop {
       position: fixed;
       top: 0;
@@ -1472,8 +1544,8 @@ import { PrintService } from '../../core/print.service';
     }
 
     .history-grid-table {
-      width: 100%;
-      min-width: 650px;
+      width: 1950px;
+      min-width: 1950px;
       border-collapse: collapse;
       font-size: 0.825rem;
     }
@@ -1722,11 +1794,18 @@ export class StudentDetailComponent implements OnInit {
                 (this.studentId && Number(f.studentId) === this.studentId) ||
                 String(f.studentName || '').toLowerCase() === student.name.toLowerCase()
               )
-              .map(f => ({
-                nextFollowup: f.nextFollowUpDate || '',
+              .map((f: any) => ({
+                id: Number(f.id) || undefined,
+                entryDate: f.date ? this.fmtDate(f.date) : (f.nextFollowUpDate ? this.fmtDate(f.nextFollowUpDate) : ''),
+                entryTime: f.entryTime || '',
+                remark: f.remark || '',
+                nextFollowup: f.nextFollowUpDate ? this.fmtDate(f.nextFollowUpDate) : '',
+                rawNextDate: f.nextFollowUpDate || '',
                 department: this.studentDepartment || '',
                 status: f.status || '',
-                to: f.to || f.type || 'admin',
+                branch: this.studentBranch || '',
+                followupType: f.type || '',
+                to: f.to || 'admin',
                 from: f.from || 'admin',
                 isOverdue: false
               }));
@@ -1892,7 +1971,7 @@ export class StudentDetailComponent implements OnInit {
     return `${day}-${months[date.getMonth()]}-${date.getFullYear()}`;
   }
 
-  onSave() {
+  onSave(andSend = false) {
     if (!this.studentId) return;
 
     if (this.activeTab === 'followup') {
@@ -1932,9 +2011,15 @@ export class StudentDetailComponent implements OnInit {
       this.studentDepartment = this.followupData.department || this.studentDepartment;
 
       this.historyList.unshift({
-        nextFollowup: nextDate ? this.fmtDate(nextDate) : today,
+        entryDate: this.fmtDate(today),
+        entryTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        remark: this.followupData.comments || '',
+        nextFollowup: nextDate ? this.fmtDate(nextDate) : this.fmtDate(today),
+        rawNextDate: nextDate || today,
         department: this.followupData.department || this.studentDepartment || '',
         status: this.followupData.status || 'Open',
+        branch: this.followupData.branch || this.studentBranch || '',
+        followupType: this.followupData.followupType || '',
         to: toStaff,
         from: fromStaff,
         isOverdue: false
@@ -1955,9 +2040,15 @@ export class StudentDetailComponent implements OnInit {
       department: this.studentDepartment,
       feesTotal: totalFees,
       feesPaid: this.totalReceiptsAmount,
-      status: this.courseData.status || 'Active'
+      status: this.courseData.status || 'Active',
+      note: this.details.note || ''
     }).subscribe({
-      next: () => this.notify.show(`Saved changes for ${this.details.name || this.studentName}`, 'Success', 'primary'),
+      next: () => {
+        this.notify.show(`Saved changes for ${this.details.name || this.studentName}`, 'Success', 'primary');
+        if (andSend) {
+          this.router.navigate(['/students/list']);
+        }
+      },
       error: e => {
         console.error('[StudentDetail] save failed:', e);
         this.notify.show('Failed to save student details.', 'Error', 'danger');
@@ -1966,7 +2057,7 @@ export class StudentDetailComponent implements OnInit {
   }
 
   onSaveAndSend() {
-    this.onSave();
+    this.onSave(true);
   }
 
   onNew() {
@@ -2055,7 +2146,11 @@ export class StudentDetailComponent implements OnInit {
   // Follow-up History Modal State & Data matching reference image
   showHistoryModal = false;
 
-  historyList: { nextFollowup: string; department: string; status: string; to: string; from: string; isOverdue: boolean }[] = [];
+  historyList: {
+    id?: number; entryDate: string; entryTime: string; remark: string;
+    nextFollowup: string; rawNextDate?: string; department: string; status: string;
+    branch: string; followupType: string; to: string; from: string; isOverdue: boolean;
+  }[] = [];
   staffOptions: string[] = [];
   courses: CourseItem[] = [];
   enquirySources: EnquirySourceItem[] = [];
@@ -2067,7 +2162,26 @@ export class StudentDetailComponent implements OnInit {
   batches: string[] = ['Morning', 'Evening', 'Sunday', 'Saturday'];
 
   viewHistory() {
-    this.showHistoryModal = true;
+    this.showHistoryModal = !this.showHistoryModal;
+  }
+
+  editHistoryItem(h: any) {
+    this.followupData.comments = h.remark || '';
+    this.followupData.status = h.status || this.followupData.status;
+    this.followupData.followupType = h.followupType || this.followupData.followupType;
+    this.followupData.toStaff = h.to || this.followupData.toStaff;
+    if (h.rawNextDate) {
+      this.followupData.nextDate = String(h.rawNextDate).slice(0, 10);
+    }
+    this.notify.show('Loaded follow-up into form for editing', 'Info', 'primary');
+  }
+
+  deleteHistoryItem(h: any, index: number) {
+    this.historyList.splice(index, 1);
+    if (h.id) {
+      this.mockDataService.deleteFollowUp(h.id);
+    }
+    this.notify.show('Follow-up deleted', 'Success', 'primary');
   }
 
   closeHistoryModal() {

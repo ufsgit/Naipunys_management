@@ -63,16 +63,33 @@ module.exports = {
     }
   },
 
-  create: (data) =>
-    callProcedure('CreateStudent', [
+  create: async (data) => {
+    const result = await callProcedure('CreateStudent', [
       data.student_code, data.name, data.phone, data.email,
       data.parents_mobile, data.whatsapp, data.address, data.facebook,
       data.alt_email, data.enquiry_source, data.enquiry_type, data.course_id,
       data.branch_id, data.department_id, data.batch, data.admission_date,
       data.fees_total, data.fees_paid, data.status
-    ]),
+    ]);
+    const newId = Array.isArray(result) ? result[0]?.id : result?.id;
+    if (newId && data.note) {
+      try {
+        await pool.query('UPDATE students SET note = ? WHERE id = ?', [data.note, newId]);
+      } catch (e) {
+        console.warn('[Student.create] note column update skipped:', e.message);
+      }
+    }
+    return result;
+  },
 
   update: async (id, data) => {
+    if (data.note !== undefined) {
+      try {
+        await pool.query('UPDATE students SET note = ? WHERE id = ?', [data.note, id]);
+      } catch (e) {
+        console.warn('[Student.update] note column update skipped:', e.message);
+      }
+    }
     if (data.is_registered !== undefined) {
       const regDate = data.is_registered ? (data.registered_date ? new Date(data.registered_date) : new Date()) : null;
       await pool.query(

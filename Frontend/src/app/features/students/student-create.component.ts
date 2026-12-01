@@ -573,9 +573,21 @@ export class StudentCreateComponent implements OnInit {
     this.student.enquiryType = '';
     this.student.enquirySource = '';
     this.showSuccess = false;
+    this.isSaved = false;
   }
 
+  private isSaved = false;
+
   saveStudent(andSend = false) {
+    if (this.isSaved) {
+      if (andSend) {
+        this.router.navigate(['/students/list']);
+      } else {
+        this.notify.show('Student already saved!', 'Info', 'primary');
+      }
+      return;
+    }
+
     if (!this.student.name) {
       this.notify.show('Please enter student name', 'Validation', 'warning');
       return;
@@ -601,16 +613,26 @@ export class StudentCreateComponent implements OnInit {
       facebook: this.student.facebook,
       altEmail: this.student.altEmail,
       nextFollowupDate: this.student.nextFollowupDate,
+      note: this.student.note,
       followupRemarks: this.student.remarks,
       toStaff: this.student.assignedTo,
       followupType: this.student.followupType,
       followupStatus: this.student.status || 'Open'
+    }).subscribe({
+      next: () => {
+        this.isSaved = true;
+        this.notify.show('Student saved successfully!', 'Success', 'primary');
+        this.showSuccess = true;
+        setTimeout(() => {
+          this.showSuccess = false;
+          if (andSend) {
+            this.router.navigate(['/students/list']);
+          }
+        }, 600);
+      },
+      error: () => {
+        this.notify.show('Failed to create student', 'Error', 'danger');
+      }
     });
-
-    this.showSuccess = true;
-    setTimeout(() => {
-      this.showSuccess = false;
-      this.router.navigate(['/students/list']);
-    }, 1200);
   }
 }

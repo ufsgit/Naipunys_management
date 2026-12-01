@@ -2,10 +2,14 @@ const Receipt = require('./Receipt');
 const { getPagination, buildPaginationMeta } = require('../../utils/pagination');
 
 const listReceipts = async (query) => {
-  const { page, limit, offset } = getPagination(query);
   const branchId = query.branch_id || null;
-  const rows = await Receipt.getAll(branchId, limit, offset);
-  return { rows, pagination: buildPaginationMeta(page, limit, rows.length) };
+  if (query.limit || query.page) {
+    const { page, limit, offset } = getPagination(query);
+    const rows = await Receipt.getAll(branchId, limit, offset);
+    return { rows, pagination: buildPaginationMeta(page, limit, rows.length) };
+  }
+  const rows = await Receipt.getAll(branchId, null, 0);
+  return { rows, pagination: buildPaginationMeta(1, rows.length || 1, rows.length) };
 };
 
 const getReceipt = async (id) => {
