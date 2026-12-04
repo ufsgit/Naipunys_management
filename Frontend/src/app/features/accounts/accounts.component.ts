@@ -139,11 +139,8 @@ import { DataService, Account, BranchAccountConfig } from '../../core/data.servi
                       <td>
                         <select class="branch-select" [(ngModel)]="b.type">
                           <option value="Select">Select</option>
-                          <option value="Bank">Bank</option>
-                          <option value="Cash">Cash</option>
-                          <option value="Asset">Asset</option>
-                          <option value="Income">Income</option>
-                          <option value="Expense">Expense</option>
+                          <option value="Debit">Debit</option>
+                          <option value="Credit">Credit</option>
                         </select>
                       </td>
                     </tr>
@@ -655,6 +652,12 @@ export class AccountsComponent implements OnInit {
 
   saveAccount() {
     if (!this.currentAccount.name.trim()) return;
+    const activeRow = this.branchRows.find(b => b.type && b.type !== 'Select')
+      || this.branchRows.find(b => Number(b.opening) > 0)
+      || this.branchRows[0];
+    const selectedType = activeRow?.type && activeRow.type !== 'Select' ? activeRow.type : '';
+    const openingBal = Number(activeRow?.opening) || 0;
+    const branchName = activeRow?.branch || '';
 
     if (this.isEditMode) {
       const idx = this.accounts.findIndex(a => a.id === this.currentAccount.id);
@@ -664,11 +667,17 @@ export class AccountsComponent implements OnInit {
           name: this.currentAccount.name,
           details: this.currentAccount.details,
           description: this.currentAccount.description,
+          type: selectedType || this.accounts[idx].type || '',
+          branch: branchName || this.accounts[idx].branch,
+          openingBalance: openingBal,
           branchConfigs: [...this.branchRows]
         };
         this.mockDataService.updateAccount(this.currentAccount.id, {
           name: this.currentAccount.name,
-          type: this.accounts[idx].type || ''
+          type: selectedType || this.accounts[idx].type || '',
+          branch: branchName || this.accounts[idx].branch,
+          openingBalance: openingBal,
+          currentBalance: openingBal
         });
       }
     } else {
@@ -676,9 +685,10 @@ export class AccountsComponent implements OnInit {
         name: this.currentAccount.name,
         details: this.currentAccount.details,
         description: this.currentAccount.description,
-        type: 'Bank',
-        openingBalance: 0,
-        currentBalance: 0,
+        type: selectedType,
+        branch: branchName,
+        openingBalance: openingBal,
+        currentBalance: openingBal,
         status: 'Active',
         branchConfigs: [...this.branchRows]
       });

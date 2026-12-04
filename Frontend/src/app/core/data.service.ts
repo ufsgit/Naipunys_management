@@ -983,10 +983,16 @@ export class DataService {
         const createdStudent: any = this.unwrap(res);
         const newStudentId = Array.isArray(createdStudent) ? createdStudent[0]?.id : createdStudent?.id;
         if ((student.nextFollowupDate || student.followupRemarks || student.remarks) && newStudentId) {
+          const matchedUser = student.toStaff
+            ? (this.users$.value || []).find(u => String(u.userName || '').toLowerCase() === String(student.toStaff).toLowerCase())
+            : null;
+          const matchedType = student.followupType
+            ? (this.followupTypeItems$.value || []).find(t => String(t.name || '').toLowerCase() === String(student.followupType).toLowerCase())
+            : null;
           return this.api.createFollowUp({
             student_id: newStudentId,
-            assigned_to_id: null,
-            followup_type_id: null,
+            assigned_to_id: matchedUser ? Number(matchedUser.slNo) : null,
+            followup_type_id: matchedType ? Number(matchedType.slNo) : null,
             followup_date: student.admission_date || student.admissionDate || new Date().toISOString().slice(0, 10),
             remarks: student.followupRemarks || student.remarks || '',
             next_followup_date: student.nextFollowupDate || null,
@@ -1469,16 +1475,24 @@ export class DataService {
 
   addAccount(acc: Omit<Account, 'id' | 'code'>): Account {
     const local = { ...acc, id: String(Date.now()), code: `ACC-${Date.now()}` } as Account;
+    const matchedBranch = acc.branch
+      ? this.branchesCache.find(b => String(b.name).toLowerCase() === String(acc.branch).toLowerCase())
+      : null;
+    const branchId = matchedBranch ? Number(matchedBranch.id) : null;
     this.api.createAccount({
       account_code: local.code!, name: local.name, type: local.type || '',
-      branch_id: null, opening_balance: local.openingBalance || 0, current_balance: local.currentBalance || 0
+      branch_id: branchId, opening_balance: local.openingBalance || 0, current_balance: local.currentBalance || 0
     }).subscribe({ next: () => this.refreshAccounts(), error: e => console.error(e) });
     return local;
   }
   updateAccount(id: string, updated: Partial<Account>) {
+    const matchedBranch = updated.branch
+      ? this.branchesCache.find(b => String(b.name).toLowerCase() === String(updated.branch).toLowerCase())
+      : null;
+    const branchId = matchedBranch ? Number(matchedBranch.id) : null;
     this.api.updateAccount(Number(id), {
       account_code: updated.code || `ACC-${id}`, name: updated.name || '', type: updated.type || '',
-      branch_id: null, opening_balance: updated.openingBalance || 0,
+      branch_id: branchId, opening_balance: updated.openingBalance || 0,
       current_balance: updated.currentBalance || 0, status: updated.status || 'Active'
     }).subscribe({ next: () => this.refreshAccounts(), error: e => console.error(e) });
   }
@@ -1664,8 +1678,16 @@ export class DataService {
     });
   }
   updateFollowUp(id: string, updated: Partial<StudentFollowUp>) {
+    const matchedUser = updated.to
+      ? (this.users$.value || []).find(u => String(u.userName || '').toLowerCase() === String(updated.to).toLowerCase())
+      : null;
+    const matchedType = updated.type
+      ? (this.followupTypeItems$.value || []).find(t => String(t.name || '').toLowerCase() === String(updated.type).toLowerCase())
+      : null;
     this.api.updateFollowUp(Number(id), {
-      student_id: Number(updated.studentId) || null, assigned_to_id: null, followup_type_id: null,
+      student_id: Number(updated.studentId) || null,
+      assigned_to_id: matchedUser ? Number(matchedUser.slNo) : null,
+      followup_type_id: matchedType ? Number(matchedType.slNo) : null,
       followup_date: updated.date || null, remarks: updated.remark || '',
       next_followup_date: updated.nextFollowUpDate || null, status: updated.status || 'Open'
     }).subscribe({ next: () => this.refreshFollowUps(), error: e => console.error(e) });

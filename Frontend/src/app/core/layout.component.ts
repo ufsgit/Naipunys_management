@@ -147,6 +147,41 @@ import { DataService } from './data.service';
                       </div>
                       <span class="item-label">Fees Pending Report</span>
                     </a>
+
+                    <a routerLink="/reports/work-report" class="mega-item item-hover-blue" (click)="closeDropdowns()">
+                      <div class="item-icon-badge badge-blue">
+                        <app-icon name="file-text" [size]="16"></app-icon>
+                      </div>
+                      <span class="item-label">Work Report</span>
+                    </a>
+
+                    <a routerLink="/reports/user-activity" class="mega-item item-hover-purple" (click)="closeDropdowns()">
+                      <div class="item-icon-badge badge-purple">
+                        <app-icon name="users" [size]="16"></app-icon>
+                      </div>
+                      <span class="item-label">User Activity Report</span>
+                    </a>
+
+                    <a routerLink="/reports/student-report" class="mega-item item-hover-amber" (click)="closeDropdowns()">
+                      <div class="item-icon-badge badge-amber">
+                        <app-icon name="user" [size]="16"></app-icon>
+                      </div>
+                      <span class="item-label">Student Report</span>
+                    </a>
+
+                    <a routerLink="/reports/enquiry-source" class="mega-item item-hover-green" (click)="closeDropdowns()">
+                      <div class="item-icon-badge badge-green">
+                        <app-icon name="file-text" [size]="16"></app-icon>
+                      </div>
+                      <span class="item-label">Enquiry Source Report</span>
+                    </a>
+
+                    <a routerLink="/reports/login-report" class="mega-item item-hover-blue" (click)="closeDropdowns()">
+                      <div class="item-icon-badge badge-blue">
+                        <app-icon name="users" [size]="16"></app-icon>
+                      </div>
+                      <span class="item-label">Login Report</span>
+                    </a>
                   </div>
                 </div>
               </div>

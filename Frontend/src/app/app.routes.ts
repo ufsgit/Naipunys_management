@@ -70,6 +70,26 @@ export const routes: Routes = [
         path: 'reports/fee-pending',
         loadComponent: () => import('./features/reports/fee-pending-report.component').then(m => m.FeePendingReportComponent)
       },
+      {
+        path: 'reports/work-report',
+        loadComponent: () => import('./features/reports/work-report.component').then(m => m.WorkReportComponent)
+      },
+      {
+        path: 'reports/user-activity',
+        loadComponent: () => import('./features/reports/user-activity-report.component').then(m => m.UserActivityReportComponent)
+      },
+      {
+        path: 'reports/student-report',
+        loadComponent: () => import('./features/reports/student-report.component').then(m => m.StudentReportComponent)
+      },
+      {
+        path: 'reports/enquiry-source',
+        loadComponent: () => import('./features/reports/enquiry-source-report.component').then(m => m.EnquirySourceReportComponent)
+      },
+      {
+        path: 'reports/login-report',
+        loadComponent: () => import('./features/reports/login-report.component').then(m => m.LoginReportComponent)
+      },
 
       // 5. Settings
       {

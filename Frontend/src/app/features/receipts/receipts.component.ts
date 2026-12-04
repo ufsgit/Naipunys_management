@@ -798,7 +798,7 @@ export class ReceiptsComponent implements OnInit {
       from: r.from || r.studentName || '',
       date: this.toInputDate(r.date),
       amount: r.amount,
-      voucherNo: r.voucherNo || '',
+      voucherNo: r.voucherNo || r.id || '',
       toAccount: r.toAccount || '',
       details: r.details || r.remark || ''
     };

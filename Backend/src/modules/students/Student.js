@@ -71,10 +71,16 @@ module.exports = {
       data.branch_id, data.department_id, data.batch, data.admission_date,
       data.fees_total, data.fees_paid, data.status
     ]);
-    const newId = Array.isArray(result) ? result[0]?.id : result?.id;
-    if (newId && data.note) {
+    const newId = Array.isArray(result)
+      ? (result[0]?.id || result[0]?.[0]?.id || result[0]?.insertId)
+      : (result?.id || result?.insertId);
+    if (data.note) {
       try {
-        await pool.query('UPDATE students SET note = ? WHERE id = ?', [data.note, newId]);
+        if (newId) {
+          await pool.query('UPDATE students SET note = ? WHERE id = ?', [data.note, newId]);
+        } else if (data.student_code) {
+          await pool.query('UPDATE students SET note = ? WHERE student_code = ?', [data.note, data.student_code]);
+        }
       } catch (e) {
         console.warn('[Student.create] note column update skipped:', e.message);
       }

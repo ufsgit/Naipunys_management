@@ -1100,6 +1100,15 @@ import { PrintService } from '../../core/print.service';
       letter-spacing: -0.01em;
     }
 
+    .course-left-panel .vertical-form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      background: #efefef;
+      padding: 1.25rem 1.5rem;
+      border-radius: 4px;
+    }
+
     .vertical-form-stack {
       display: flex;
       flex-direction: column;
@@ -1113,14 +1122,20 @@ import { PrintService } from '../../core/print.service';
       gap: 1rem;
     }
 
+    .course-left-panel .vertical-form-stack .field-row:not(:first-child) .input-select,
+    .course-left-panel .vertical-form-stack .field-row:not(:first-child) .input-text {
+      max-width: 280px;
+    }
+
     .book-amount-control {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 0.75rem;
     }
 
     .readonly-input {
-      background-color: #f1f5f9;
+      background-color: #e9ecef;
       cursor: not-allowed;
       color: #334155;
     }
@@ -1129,13 +1144,19 @@ import { PrintService } from '../../core/print.service';
       align-items: flex-start !important;
     }
 
+    .photo-field-row .field-control {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.5rem;
+    }
+
     .photo-preview-placeholder {
-      width: 75px;
-      height: 85px;
+      width: 110px;
+      height: 110px;
       border: 1px solid #cbd5e1;
-      border-radius: 3px;
-      background: #ffffff;
-      margin-top: 0.5rem;
+      border-radius: 2px;
+      background: #efefef;
+      flex-shrink: 0;
     }
 
     .receipt-table-scroll {
@@ -1947,7 +1968,7 @@ export class StudentDetailComponent implements OnInit {
       phone: phone,
       email: 'study@naipunnyaint.com',
       gstin: '32AAATN4410D1ZB',
-      invoiceNumber: r.voucherNo || r.receiptNo || ('COKI' + (r.id || '78')),
+      invoiceNumber: r.voucherNo || r.receiptNo || this.buildInvoiceNumber(r),
       date: r.date || this.fmtDate(new Date().toISOString()),
       studentName: this.details.name || this.studentName || 'Student',
       courseName: this.courseData.course || 'Course',
@@ -1961,6 +1982,21 @@ export class StudentDetailComponent implements OnInit {
   studentId: number | null = null;
   studentBranch = '';
   studentDepartment = '';
+
+  private buildInvoiceNumber(r: any): string {
+    const matchedBranch = (this.branches || []).find(
+      (b: Branch) => String(b.name || '').toLowerCase() === String(this.studentBranch || '').toLowerCase()
+    );
+    const branchPrefix = (matchedBranch?.code || this.studentBranch || 'CO')
+      .replace(/[^a-zA-Z0-9]/g, '')
+      .slice(0, 2)
+      .toUpperCase() || 'CO';
+    const d = r?.date ? new Date(r.date) : new Date();
+    const validDate = isNaN(d.getTime()) ? new Date() : d;
+    const fyStart = validDate.getMonth() >= 3 ? validDate.getFullYear() : validDate.getFullYear() - 1;
+    const yearLetter = String.fromCharCode(75 + Math.max(0, fyStart - 2026));
+    return `${branchPrefix}${yearLetter}${r?.id || '1'}`;
+  }
 
   private fmtDate(d: string | null | undefined): string {
     if (!d) return '';

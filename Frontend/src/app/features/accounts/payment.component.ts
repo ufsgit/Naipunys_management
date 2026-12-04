@@ -172,12 +172,7 @@ import { PrintService } from '../../core/print.service';
 
             <div class="form-row">
               <label class="form-label">Voucher No</label>
-              <input
-                type="text"
-                class="form-input"
-                [(ngModel)]="paymentForm.voucherNo"
-                placeholder="e.g. 110"
-              />
+              <div class="voucher-display">{{ isEditMode ? paymentForm.voucherNo : '' }}</div>
             </div>
 
             <div class="form-row">
@@ -820,7 +815,7 @@ export class PaymentComponent implements OnInit {
       paidTo: '',
       date: new Date().toISOString().split('T')[0],
       amount: 0,
-      voucherNo: String(Math.floor(100 + Math.random() * 900)),
+      voucherNo: String(this.payments.length + 1),
       account: this.accounts.length > 0 ? this.accounts[0].name : '',
       details: ''
     };
@@ -834,7 +829,7 @@ export class PaymentComponent implements OnInit {
       paidTo: p.paidTo,
       date: p.date ? new Date(p.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
       amount: p.amount,
-      voucherNo: p.voucherNo,
+      voucherNo: p.voucherNo || p.id || '',
       account: p.account || (this.accounts.length > 0 ? this.accounts[0].name : ''),
       details: p.remarks || p.category || ''
     };
@@ -852,7 +847,7 @@ export class PaymentComponent implements OnInit {
         paidTo: '',
         date: new Date().toISOString().split('T')[0],
         amount: 0,
-        voucherNo: String(Math.floor(100 + Math.random() * 900)),
+        voucherNo: String(this.payments.length + 1),
         account: this.accounts.length > 0 ? this.accounts[0].name : '',
         details: ''
       };
@@ -893,7 +888,7 @@ export class PaymentComponent implements OnInit {
       });
     } else {
       const newPaymentData: Omit<Payment, 'id'> = {
-        voucherNo: this.paymentForm.voucherNo || `VCH-${Date.now()}`,
+        voucherNo: this.paymentForm.voucherNo || String(this.payments.length + 1),
         date: this.paymentForm.date || new Date().toISOString().split('T')[0],
         paidTo: this.paymentForm.paidTo,
         category: this.paymentForm.details || 'General',
