@@ -124,6 +124,9 @@ export class ApiService {
   getFeeReceiptReport(from: string, to: string): Observable<any> {
     return this.http.get<any>(`${this.base}/reports/fee-receipt`, { params: { from, to } });
   }
+  getLoginReport(): Observable<any> {
+    return this.http.get<any>(`${this.base}/reports/login`);
+  }
   getBranchAccountReport(from?: string, to?: string, branchId?: number): Observable<any> {
     const params: any = {};
     if (from) params.from = from;

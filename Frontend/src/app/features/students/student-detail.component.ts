@@ -1699,6 +1699,7 @@ export class StudentDetailComponent implements OnInit {
 
   accounts: Account[] = [];
   branches: Branch[] = [];
+  companyInfo: any = null;
   departments: DepartmentItem[] = [];
   receiptsList: { id?: string; date: string; amount: number; type: string; account?: string; description: string }[] = [];
 
@@ -1740,6 +1741,7 @@ export class StudentDetailComponent implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.mockDataService.getCompanyInfo().subscribe(info => this.companyInfo = info);
     this.mockDataService.getBranches().subscribe(b => {
       this.branches = b;
       this.cdr.markForCheck();
@@ -1959,15 +1961,15 @@ export class StudentDetailComponent implements OnInit {
       } catch (e) {}
     }
 
-    const branchAddress = "Major Archbishop's House.,Broadway";
-    const phone = '+91 4842381948';
+    const branchAddress = this.companyInfo?.address || "Major Archbishop's House.,Broadway";
+    const phone = this.companyInfo?.phone || '+91 4842381948';
 
     this.printService.printCourseReceipt({
-      companyName: 'Naipunya International',
+      companyName: this.companyInfo?.name || 'Naipunya International',
       branchAddress: branchAddress,
       phone: phone,
-      email: 'study@naipunnyaint.com',
-      gstin: '32AAATN4410D1ZB',
+      email: this.companyInfo?.email || 'study@naipunnyaint.com',
+      gstin: this.companyInfo?.gstNumber || '32AAATN4410D1ZB',
       invoiceNumber: r.voucherNo || r.receiptNo || this.buildInvoiceNumber(r),
       date: r.date || this.fmtDate(new Date().toISOString()),
       studentName: this.details.name || this.studentName || 'Student',

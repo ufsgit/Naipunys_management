@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DataService, Branch, UserRow } from '../../core/data.service';
+import { ApiService } from '../../core/api.service';
 
 @Component({
   selector: 'app-login-report',
@@ -38,7 +39,7 @@ import { DataService, Branch, UserRow } from '../../core/data.service';
             </select>
           </div>
           <div class="filter-actions">
-            <button type="button" class="btn-search" (click)="applyFilters()">SEARCH</button>
+            <button type="button" class="btn-search" (click)="loadLoginReport()">SEARCH</button>
             <button type="button" class="btn-export" (click)="exportCsv()">EXPORT</button>
           </div>
         </div>
@@ -102,19 +103,26 @@ export class LoginReportComponent implements OnInit {
   allRows: { date: string; time: string; user: string; branch: string }[] = [];
   filteredRows: { date: string; time: string; user: string; branch: string }[] = [];
 
-  constructor(private dataService: DataService) {}
+  constructor(private dataService: DataService, private api: ApiService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.dataService.getBranches().subscribe(b => this.branches = b);
-    this.dataService.getUserRows().subscribe(u => {
-      this.users = u;
-      this.allRows = u.map(usr => ({
-        date: new Date().toISOString().slice(0, 10),
-        time: '-',
-        user: usr.userName,
-        branch: usr.branch || 'All'
-      }));
-      this.applyFilters();
+    this.dataService.getUserRows().subscribe(u => this.users = u);
+    this.loadLoginReport();
+  }
+
+  loadLoginReport(): void {
+    this.api.getLoginReport().subscribe({
+      next: (res: any) => {
+        this.allRows = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
+        this.applyFilters();
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.allRows = [];
+        this.applyFilters();
+        this.cdr.markForCheck();
+      }
     });
   }
 

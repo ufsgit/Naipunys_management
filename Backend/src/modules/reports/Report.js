@@ -138,5 +138,21 @@ module.exports = {
       closingBalance,
       rows
     };
+  },
+
+  getLoginReport: async () => {
+    const [rows] = await pool.query(`
+      SELECT
+        DATE_FORMAT(lh.login_at, '%Y-%m-%d') AS date,
+        DATE_FORMAT(lh.login_at, '%h:%i %p') AS time,
+        lh.username AS user,
+        COALESCE(NULLIF(lh.branch_name, 'All'), b.name, 'All') AS branch
+      FROM login_history lh
+      LEFT JOIN users u ON lh.username = u.username
+      LEFT JOIN branches b ON u.branch_id = b.id
+      ORDER BY lh.login_at DESC
+      LIMIT 500
+    `);
+    return rows;
   }
 };

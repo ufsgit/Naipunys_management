@@ -3,7 +3,7 @@ const User = require('./User');
 const listUsers = async () => User.getAll();
 const getUser = async (id) => {
   const rows = await User.getById(id);
-  return rows[0] || null;
+  return Array.isArray(rows) ? (rows[0] || null) : (rows || null);
 };
 const createUser = async (data) => {
   const result = await User.create(data);
@@ -11,7 +11,8 @@ const createUser = async (data) => {
 };
 const updateUser = async (id, data) => {
   await User.update(id, data);
-  return getUser(id);
+  const updated = await getUser(id);
+  return updated || { id };
 };
 const deleteUser = async (id) => {
   const result = await User.remove(id);

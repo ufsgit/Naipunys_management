@@ -1,5 +1,6 @@
 const authService = require('./authService');
 const { success, error } = require('../../utils/responseHelper');
+const { pool } = require('../../config/db');
 
 const login = async (req, res, next) => {
   try {
@@ -8,6 +9,24 @@ const login = async (req, res, next) => {
 
     if (!result.valid) {
       return error(res, 'Incorrect password or username', 401);
+    }
+
+    try {
+      const u = result.user || {};
+      let branchName = u.branch_name || u.branch || '';
+      if (!branchName) {
+        const [bRows] = await pool.query(
+          'SELECT b.name FROM users usr LEFT JOIN branches b ON usr.branch_id = b.id WHERE usr.username = ? LIMIT 1',
+          [u.username || username || '']
+        );
+        branchName = bRows[0]?.name || '';
+      }
+      await pool.query(
+        'INSERT INTO login_history (user_id, username, branch_name) VALUES (?, ?, ?)',
+        [u.id || null, u.username || username || '', branchName || 'All']
+      );
+    } catch (logErr) {
+      console.warn('[authController.login] login_history insert skipped:', logErr.message);
     }
 
     return success(res, result, 'Login successful');

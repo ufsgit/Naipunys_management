@@ -28,4 +28,10 @@ const getBranchAccountReport = async (req, res, next) => {
   } catch (err) { next(err); }
 };
 
-module.exports = { getFeePending, getFeeReceipt, getBranchAccountReport };
+const getLoginReport = async (req, res, next) => {
+  try {
+    return success(res, await reportService.getLoginReport(), 'Login report');
+  } catch (err) { next(err); }
+};
+
+module.exports = { getFeePending, getFeeReceipt, getBranchAccountReport, getLoginReport };

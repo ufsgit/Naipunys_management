@@ -7,4 +7,6 @@ const getFeeReceipt = async (fromDate, toDate) => Report.getFeeReceipt(fromDate,
 const getBranchAccountReport = async (fromDate, toDate, branchId) =>
   Report.getBranchAccountReport(fromDate, toDate, branchId || null);
 
-module.exports = { getFeePending, getFeeReceipt, getBranchAccountReport };
+const getLoginReport = async () => Report.getLoginReport();
+
+module.exports = { getFeePending, getFeeReceipt, getBranchAccountReport, getLoginReport };
