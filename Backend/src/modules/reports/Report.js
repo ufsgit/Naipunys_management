@@ -20,7 +20,7 @@ module.exports = {
         query += ` AND LOWER(s.status) = LOWER(?)`;
         params.push(status);
       }
-      if (fromDate && fromDate !== 'undefined' && fromDate !== 'null' && fromDate !== toDate) {
+      if (fromDate && fromDate !== 'undefined' && fromDate !== 'null') {
         query += ` AND s.admission_date >= ?`;
         params.push(fromDate);
       }

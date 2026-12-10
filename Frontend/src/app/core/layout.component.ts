@@ -299,8 +299,9 @@ import { DataService } from './data.service';
           </nav>
         </div>
 
-        <!-- Right: Logout -->
-        <div class="topbar-right-zone">
+        <!-- Right: User & Logout -->
+        <div class="topbar-right-zone" style="display: flex; align-items: center; gap: 0.75rem;">
+          <span *ngIf="currentUserName" style="font-size: 0.85rem; font-weight: 600; color: #334155;">{{ currentUserName }}</span>
           <button type="button" class="logout-action-btn" (click)="onLogout()" title="Logout">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
@@ -839,6 +840,17 @@ export class LayoutComponent {
   @HostListener('document:click')
   onDocumentClick() {
     this.closeDropdowns();
+  }
+
+  get currentUserName(): string {
+    try {
+      const raw = localStorage.getItem('naipunya_user');
+      if (!raw) return '';
+      const u = JSON.parse(raw);
+      return u?.full_name || u?.username || '';
+    } catch {
+      return '';
+    }
   }
 
   onLogout() {

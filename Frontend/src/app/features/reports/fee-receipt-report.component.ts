@@ -34,8 +34,7 @@ export interface FeeReceiptEntry {
           <div class="filter-field">
             <label class="filter-label">From</label>
             <div class="date-input-wrap">
-              <input type="text" class="filter-input date-input" [(ngModel)]="fromDate" />
-              <app-icon name="calendar" [size]="14" customClass="cal-icon"></app-icon>
+              <input type="date" class="filter-input date-input" [(ngModel)]="fromDate" />
             </div>
           </div>
 
@@ -43,8 +42,7 @@ export interface FeeReceiptEntry {
           <div class="filter-field">
             <label class="filter-label">To</label>
             <div class="date-input-wrap">
-              <input type="text" class="filter-input date-input" [(ngModel)]="toDate" />
-              <app-icon name="calendar" [size]="14" customClass="cal-icon"></app-icon>
+              <input type="date" class="filter-input date-input" [(ngModel)]="toDate" />
             </div>
           </div>
 
@@ -362,9 +360,28 @@ export class FeeReceiptReportComponent implements OnInit {
   }
 
   private applyBranchFilter() {
-    this.filteredEntries = this.entries.filter(e =>
-      this.selectedBranch === 'All' || e.branch === this.selectedBranch
-    );
+    const toYmd = (val: string) => {
+      if (!val) return '';
+      if (/^\d{4}-\d{2}-\d{2}/.test(val.trim())) return val.trim().slice(0, 10);
+      const dmy = val.trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);
+      if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
+      const d = new Date(val);
+      if (isNaN(d.getTime())) return '';
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+    const fromY = toYmd(this.fromDate);
+    const toY = toYmd(this.toDate);
+    this.filteredEntries = this.entries.filter(e => {
+      if (this.selectedBranch !== 'All' && e.branch !== this.selectedBranch) return false;
+      if (fromY || toY) {
+        const eY = toYmd(e.date);
+        if (eY) {
+          if (fromY && eY < fromY) return false;
+          if (toY && eY > toY) return false;
+        }
+      }
+      return true;
+    });
   }
 
   get totalAmount(): number {

@@ -22,8 +22,7 @@ import { PrintService } from '../../core/print.service';
           <div class="filter-field">
             <label class="filter-label">From</label>
             <div class="date-input-wrap">
-              <input type="text" class="filter-input date-input" [(ngModel)]="fromDate" />
-              <app-icon name="calendar" [size]="14" customClass="cal-icon"></app-icon>
+              <input type="date" class="filter-input date-input" [(ngModel)]="fromDate" />
             </div>
           </div>
 
@@ -31,8 +30,7 @@ import { PrintService } from '../../core/print.service';
           <div class="filter-field">
             <label class="filter-label">To</label>
             <div class="date-input-wrap">
-              <input type="text" class="filter-input date-input" [(ngModel)]="toDate" />
-              <app-icon name="calendar" [size]="14" customClass="cal-icon"></app-icon>
+              <input type="date" class="filter-input date-input" [(ngModel)]="toDate" />
             </div>
           </div>
 
@@ -761,9 +759,17 @@ export class ReceiptsComponent implements OnInit {
   }
 
   onSearch() {
+    const fromYmd = this.toInputDate(this.fromDate);
+    const toYmd = this.toInputDate(this.toDate);
     this.receipts = this.allReceipts.filter(r => {
       if (this.selectedBranch !== 'All' && r.branch && r.branch !== this.selectedBranch) {
         return false;
+      }
+      if (fromYmd || toYmd) {
+        const rYmd = this.toInputDate(r.date);
+        if (!rYmd) return false;
+        if (fromYmd && rYmd < fromYmd) return false;
+        if (toYmd && rYmd > toYmd) return false;
       }
       return true;
     });
